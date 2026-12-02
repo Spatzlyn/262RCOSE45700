@@ -1,5 +1,7 @@
 # PM · 윤유경
 
+2026-12-02 최신 통합 제출 자료: [현황 및 결과](../docs/final/2026-12-02/PROJECT_STATUS.md), [진행·피드백 반영](../docs/final/2026-12-02/PROGRESS.md), [현행 평가 계약](../docs/final/2026-12-02/EVALUATION_CONTRACT.md), [최종 실험 계획](../docs/final/2026-12-02/final_experiment_protocol.md). 아래 11/20 자료 및 당시 마감 계획은 이력으로 보존한다.
+
 ## 최신 검토 자료
 
 - [v1.1 개정 명세](SPEC_v11.md): 관계 정의, 동시 충족, 보조 속성과 판정 기준.

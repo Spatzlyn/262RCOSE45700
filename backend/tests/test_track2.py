@@ -133,3 +133,62 @@ def test_imported_gemma_run_is_flagged_and_not_official():
                            t2.predictions("t2_pilot28_gemma_base"))
     assert res["summary"]["n_requests"] == 28 and res["summary"]["n_eligible"] == 0
     assert res["summary"]["format_status"] == {"selection": {"valid": 28}, "localization": {"valid": 28}}
+
+
+def test_review_does_not_promote_collected_responses(tmp_store, tmp_path):
+    assert review(tmp_path)["ok"]
+    res = t2.score("t2_pilot28_gemma_base", write=False)
+    assert res["summary"]["n_eligible"] == 0
+    assert res["summary"]["excluded"]["non_first_response_policy"] > 0
+    assert res["summary"]["overall"]["target_acc"]["value"] is None
+    client = TestClient(main.app)
+    assert client.get("/api/track2/runs/t2_pilot28_gemma_base/report").json()["n_eligible"] == 0
+
+
+def test_real_first_response_can_be_scored(tmp_store, tmp_path):
+    assert review(tmp_path)["ok"]
+    its = [i for i, it in t2.items().items() if it["clip_id"] == CLIP]
+    refs = t2.references()
+    add_run("T2-FIRST", {i: {"select": sel(refs[i]["target_candidate_ids"][0]),
+                             "box": box(refs[i]["target_box_xyxy_px"])} for i in its})
+    rd = t2.root() / "runs" / "T2-FIRST"
+    meta = t2.run_meta("T2-FIRST")
+    store.write_json(rd / "run.json", {**meta, "data_kind": "real",
+        "official": True, "response_policy": "first_response"})
+    res = t2.score("T2-FIRST", write=False)
+    assert res["summary"]["n_eligible"] > 0
+    assert res["summary"]["overall"]["target_acc"]["value"] == 1.0
+
+
+def test_v2_import_rejects_misaligned_frame(tmp_store, tmp_path):
+    item = next(iter(t2.items().values()))
+    iid = item["item_id"]
+    base = tmp_path / "run"
+    sub = base / iid
+    sub.mkdir(parents=True)
+    meta = base / "run_meta.json"
+    meta.write_text(json.dumps({"official": True, "response_policy": "first_response",
+                                "requested_item_ids": [iid]}))
+    rec = {"decision": item["decision_time_s"], "candidate_ids": [c["candidate_id"] for c in item["candidates"]],
+           "decision_frame_index": item["decision_frame_index"],
+           "decoded_last_frame_index": item["decision_frame_index"] - 1,
+           "frame_indices": [0, item["decision_frame_index"] - 1],
+           "size": [item["width"], item["height"]]}
+    (sub / "input_record.json").write_text(json.dumps(rec))
+    a = type("A", (), {"dir": str(base), "run_id": "BAD-FRAME", "model_json": str(meta), "label": "test"})()
+    result = track2_data.cmd_import_run(a)
+    assert not result["ok"]
+    assert any("decoded decision frame mismatch" in e for e in result["errors"])
+    assert not (t2.root() / "runs" / "BAD-FRAME").exists()
+
+
+def test_review_rejects_out_of_range_frame(tmp_store, tmp_path):
+    for bad in (0, 151, True, -1):
+        outcome = review(tmp_path, event_frame=bad)
+        assert not outcome["ok"]
+    assert t2.references()[next(i for i,it in t2.items().items() if it["clip_id"]==CLIP)]["annotation_status"]=="Draft"
+
+
+def test_legacy_handoff_cannot_claim_first_response(tmp_store):
+    a=type("A",(),{"response_policy":"first_response"})()
+    assert not track2_data.cmd_import_handoff(a)["ok"]

@@ -1,0 +1,17 @@
+{
+  "track1_real_items": 12,
+  "verified_image_hashes": 12,
+  "source_groups": 11,
+  "reviewed": 6,
+  "dev": 7,
+  "test": 0,
+  "train": 0,
+  "source_polygon_images": 12,
+  "source_polygon_objects": 111,
+  "source_polygon_valid_bounds": 111,
+  "source_polygon_human_reviewed": 0,
+  "track2_handoff_hashes": 56,
+  "track2_official_eligible": 0,
+  "gpu_inference_performed": false,
+  "training_started": false
+}

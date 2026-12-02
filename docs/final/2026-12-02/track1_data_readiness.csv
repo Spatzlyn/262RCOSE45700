@@ -1,0 +1,13 @@
+﻿item_id,image_file,source_group,image_hash_verified,split,review_status,reviewed_fields,objects_reviewed,evidence_reviewed_fields,actions_reviewed,previous_pilot_or_review,training_ready,reason
+pilot_001,CK_A01_R01_erh_rainy_01021252_F.png,230913_181649_K(1),True,dev,Reviewed,7,False,0,False,True,False,Pilot/Dev exposure; incomplete full-schema GT
+pilot_002,CK_A09_R05_day_clear_01010324_F.png,230906_113409_K(1),True,dev,Reviewed,7,False,0,False,True,False,Pilot/Dev exposure; incomplete full-schema GT
+pilot_003,CK_B02_R05_afterschool_clear_01065701_F.png,230918_150830_K(1),True,dev,Reviewed,7,False,0,False,True,False,Pilot/Dev exposure; incomplete full-schema GT
+pilot_004,CK_B02_R05_lunch_clear_01012234_F.png,230906_130316_K(2),True,dev,Reviewed,7,False,0,False,True,False,Pilot/Dev exposure; incomplete full-schema GT
+pilot_005,CV_A01_R03_lunch_rainy_01114394_F.png,230915_134904_V(10),True,dev,Reviewed,7,False,0,False,True,False,Pilot/Dev exposure; incomplete full-schema GT
+pilot_006,CV_A06_R04_mrh_clear_01045907_F.png,230914_084719_V(4),True,dev,Reviewed,7,False,0,False,True,False,Pilot/Dev exposure; incomplete full-schema GT
+candidate_01009110,CK_A01_R01_day_clear_01009110_F.png,230906_102055_K(1),True,unassigned,Draft,0,False,0,False,True,False,Pilot/Dev exposure; incomplete full-schema GT
+candidate_01061246,CK_A01_R03_afterschool_clear_01061246_F.png,230918_142319_K(2),True,unassigned,Missing,0,False,0,False,False,False,No reviewed GT; group split required
+candidate_01036668,CK_B02_R04_lunch_clear_01036668_F.png,230914_125212_K(1),True,unassigned,Draft,0,False,0,False,True,False,Pilot/Dev exposure; incomplete full-schema GT
+candidate_01065774,CK_B02_R05_afterschool_clear_01065774_F.png,230918_150830_K(1),True,dev,Missing,0,False,0,False,False,False,No reviewed GT; group split required
+candidate_01001486,CK_B13_R05_afterschool_clear_01001486_F.png,230822_164041_K(2),True,unassigned,Draft,0,False,0,False,True,False,Pilot/Dev exposure; incomplete full-schema GT
+candidate_01058027,CV_A02_R01_day_clear_01058027_F.png,230914_112537_V(3),True,unassigned,Missing,0,False,0,False,False,False,No reviewed GT; group split required

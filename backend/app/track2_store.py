@@ -58,19 +58,27 @@ def predictions(run_id):
     return {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in d.glob("*.json")} if d.exists() else {}
 
 
+def official_allowed(run_id):
+    meta = run_meta(run_id) or {}
+    if meta.get("data_kind") == "example":
+        return True  # explicit synthetic API fixtures; not real benchmark runs
+    return meta.get("official") is True and meta.get("response_policy") == "first_response"
+
+
 def _fingerprint(run_id):
     reqs = requests(run_id)
     refs, its = references(), items()
     return {"scorer_version": track2.SCORER_VERSION, "scorer_commit": store.scorer_commit(),
             "items_hash": canonical_hash({q["item_id"]: its.get(q["item_id"]) for q in reqs}),
             "reference_hash": canonical_hash({q["item_id"]: refs.get(q["item_id"]) for q in reqs}),
-            "prediction_hash": canonical_hash(predictions(run_id)), "bootstrap_b": track2.BOOT_B}
+            "prediction_hash": canonical_hash(predictions(run_id)), "bootstrap_b": track2.BOOT_B,
+            "official_allowed": official_allowed(run_id)}
 
 
 def score(run_id, write=True):
     reqs = requests(run_id)
     refs = references()
-    body = track2.score_run(reqs, items(), refs, predictions(run_id))
+    body = track2.score_run(reqs, items(), refs, predictions(run_id), official_allowed=official_allowed(run_id))
     fp = _fingerprint(run_id)
     body.update({"run_id": run_id, "scorer_commit": fp["scorer_commit"], "fingerprint": fp,
                  "reference_versions": sorted({str((refs.get(q["item_id"]) or {}).get("reference_version"))

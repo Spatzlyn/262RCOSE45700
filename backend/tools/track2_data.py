@@ -134,8 +134,10 @@ def cmd_review(a):
             e.append("reference_version required")
         if r.get("event_time_status") not in ("Reviewed", "Missing"):
             e.append("event_time_status must be Reviewed or Missing")
-        if r.get("event_time_status") == "Reviewed" and not isinstance(r.get("event_frame"), int):
-            e.append("event_frame (sequence_frame_number of first contact) required when Reviewed")
+        if r.get("event_time_status") == "Reviewed" and (
+            type(r.get("event_frame")) is not int or not 1 <= r["event_frame"] <= N_FRAMES
+        ):
+            e.append(f"event_frame (sequence_frame_number of first contact) must be an integer 1..{N_FRAMES} when Reviewed")
         if not r.get("targets_confirmed"):
             e.append("targets_confirmed must be true (isObjectA targets checked by a person)")
         if e:
@@ -181,8 +183,18 @@ def cmd_import_run(a):
     rd = t2.root() / "runs" / a.run_id
     if (rd / "run.json").exists():
         return {"ok": False, "errors": [f"run {a.run_id} exists; use a new run_id"]}
-    reqs, errors = [], []
-    for sub in sorted(p for p in base.iterdir() if p.is_dir()):
+    meta = json.loads(Path(a.model_json).read_text(encoding="utf-8")) if a.model_json else {}
+    if meta.get("response_policy") == "check_only":
+        return {"ok": False, "errors": ["check-only is not an inference run"]}
+    # Do not allow metadata-only claims to promote unverified historical runs.
+    official = meta.get("official") is True and meta.get("response_policy") == "first_response"
+    requested = meta.get("requested_item_ids")
+    folders = sorted(p for p in base.iterdir() if p.is_dir())
+    if official and (not isinstance(requested, list) or not requested or
+                     len(requested) != len(set(requested)) or set(requested) != {p.name for p in folders}):
+        return {"ok": False, "errors": ["first-response run must preserve its complete requested item list"]}
+    reqs, errors, predictions = [], [], {}
+    for sub in folders:
         iid = sub.name
         if iid not in its:
             errors.append(f"{iid}: unknown item")
@@ -193,6 +205,24 @@ def cmd_import_run(a):
             errors.append(f"{iid}: decision time {rec.get('decision')} != {it['decision_time_s']}")
         if rec and sorted(rec.get("candidate_ids", [])) != sorted(c["candidate_id"] for c in it["candidates"]):
             errors.append(f"{iid}: candidate ids differ from item")
+        if official:
+            if rec:
+                if (rec.get("decision_frame_index") != it["decision_frame_index"] or
+                        rec.get("decoded_last_frame_index") != it["decision_frame_index"]):
+                    errors.append(f"{iid}: decoded decision frame mismatch")
+                if rec.get("size") != [it["width"], it["height"]]:
+                    errors.append(f"{iid}: decoded frame size mismatch")
+                indices = rec.get("frame_indices") or []
+                if not indices or indices[-1] != it["decision_frame_index"] or any(
+                        type(x) is not int or x < 0 or x > it["decision_frame_index"] for x in indices):
+                    errors.append(f"{iid}: invalid history or future frame")
+            else:
+                # Preserve an explicit preprocessing failure as a failed
+                # requested item rather than silently dropping its denominator.
+                if not (sub / "input_error.json").is_file():
+                    errors.append(f"{iid}: input provenance missing")
+                elif any((sub / f"{task}_raw.txt").exists() for task in ("select", "box")):
+                    errors.append(f"{iid}: output without verified frame provenance")
         pred = {"input_record": rec}
         for task in ("select", "box"):
             raw = sub / f"{task}_raw.txt"
@@ -201,19 +231,26 @@ def cmd_import_run(a):
                            "sha256": hashlib.sha256(raw.read_bytes()).hexdigest(),
                            "model_team_validation": json.loads(val.read_text(encoding="utf-8")) if val.exists() else None}
                           if raw.exists() else {"status": "error", "error": f"{task}_raw.txt missing"})
-        store.write_json(rd / "predictions" / f"{iid}.json", pred)
+        predictions[iid] = pred
         reqs.append({"item_id": iid, "data_kind": "real"})
     if errors:
         return {"ok": False, "errors": errors}
-    meta = json.loads(Path(a.model_json).read_text(encoding="utf-8")) if a.model_json else {}
-    store.write_json(rd / "run.json", {"run_id": a.run_id, "track": "track2", "data_kind": "real",
-                                       "label": a.label, "status": "imported", "source_dir": str(base), **meta})
+    for iid, pred in predictions.items():
+        store.write_json(rd / "predictions" / f"{iid}.json", pred)
+    store.write_json(rd / "run.json", {**meta, "run_id": a.run_id, "track": "track2", "data_kind": "real",
+                                       "label": a.label, "status": "imported", "source_dir": str(base),
+                                       "official": official})
     store.write_json(rd / "requests.json", reqs)
     return {"ok": True, "run_id": a.run_id, "n_requests": len(reqs)}
 
 
 def cmd_import_handoff(a):
     """Model-team git handoff: <base>/{predictions.jsonl, 문항별_예측_및_출처.csv, outputs/<item>/...}."""
+    if a.response_policy == "first_response":
+        return {"ok": False, "errors": [
+            "Legacy handoff has no decoded-frame provenance. "
+            "Use valid_responses_collected_across_attempts for diagnostics, or import-run with v2 input records."
+        ]}
     import csv as _csv
     import io
     import subprocess
@@ -274,7 +311,7 @@ def main():
     i.add_argument("--model-json")
     h = sp.add_parser("import-handoff"); h.add_argument("run_id"); h.add_argument("--ref", required=True)
     h.add_argument("--base", required=True); h.add_argument("--label", default="")
-    h.add_argument("--response-policy", default="first_response",
+    h.add_argument("--response-policy", default="valid_responses_collected_across_attempts",
                    help="first_response | valid_responses_collected_across_attempts")
     a = ap.parse_args()
     out = {"build": cmd_build, "review": cmd_review, "export": cmd_export, "import-run": cmd_import_run,

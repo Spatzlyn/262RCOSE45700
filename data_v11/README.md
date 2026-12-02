@@ -1,5 +1,7 @@
 # 데이터 · 한태문
 
+2026-12-02: 이 폴더는 초기 개정 초안이다. 최신 [공통 6장 합의 GT](../data_handoff/pilot6/), [추가 3장 검토](../data_handoff/pilot3/), [Track 2 4건](../data_handoff/track2/) 및 [12장 검수/분할 현황](../docs/final/2026-12-02/track1_data_readiness.csv)을 참조한다.
+
 v1.1 부분 재설계 기준의 검토용 데이터. 사람 합의 전 정답은 Draft, 추가 3장의 두 사람 독립 라벨은 미작성 상태. 원래 데이터 작업은 [이전 Pilot 1115 자료](../docs/data/pilot_1115/) 및 [원본 작업 브랜치](https://github.com/Spatzlyn/262RCOSE45700/tree/work/data-1115/docs/data/pilot_1115) 참조.
 
 | 파일 | 용도 |

@@ -20,7 +20,7 @@ import os
 
 import numpy as np
 
-SCORER_VERSION = "backend-track2-0.1.0"
+SCORER_VERSION = "backend-track2-0.1.1"
 DEFAULT_H = 2.0
 BINS = [(0.0, 0.5), (0.5, 1.0), (1.0, 1.5), (1.5, 2.0)]
 BOOT_B = int(os.environ.get("BOOTSTRAP_B", "2000"))
@@ -136,12 +136,17 @@ def ground_truth(item: dict, ref: dict | None) -> dict:
 
 # --------------------------------------------------------------------------- per item
 
-def score_item(item: dict, ref: dict | None, pred: dict | None) -> dict:
+def score_item(item: dict, ref: dict | None, pred: dict | None, official_allowed: bool = True) -> dict:
     pred = pred or {}
     cand_ids = [c["candidate_id"] for c in item.get("candidates", [])]
     sel = parse_selection(pred.get("select"), cand_ids)
     box = parse_box(pred.get("box"), item["width"], item["height"])
     gt = ground_truth(item, ref)
+    # A human-reviewed reference alone cannot turn a collected/repaired
+    # response into a first-response benchmark result. Preserve the normal
+    # Draft/Missing/Negative reasons on already-ineligible items.
+    if gt["eligible"] and not official_allowed:
+        gt.update(eligible=False, excluded_reason="non_first_response_policy")
     row = {"item_id": item["item_id"], "clip_id": item["clip_id"], "source_group_id": item.get("source_group_id"),
            "decision_time_s": item["decision_time_s"], "data_kind": item.get("data_kind", "real"),
            "gt": gt, "selection": {**sel, "allowed": None, "correct": None},
@@ -210,7 +215,9 @@ def _bootstrap(rows, key_fn, B=BOOT_B, seed=SEED):
 
 
 def aggregate(rows: list[dict], items_by_id: dict, refs: dict) -> dict:
-    no_ref = "no Reviewed Positive item with a single visible target"
+    no_ref = ("run does not preserve first responses"
+              if any(r["gt"]["excluded_reason"] == "non_first_response_policy" for r in rows)
+              else "no Reviewed Positive item with a single visible target")
     overall = _summ(rows, items_by_id, refs, no_ref)
     for key, fn in (("target_acc", lambda r: float(r["selection"]["correct"])),
                     ("miou", lambda r: r["localization"]["iou"]),
@@ -243,9 +250,10 @@ def aggregate(rows: list[dict], items_by_id: dict, refs: dict) -> dict:
                           "reason": "needs event + target predictions at consecutive decision times (0.5 s apart)"}}
 
 
-def score_run(requests: list[dict], items: dict, refs: dict, preds: dict) -> dict:
+def score_run(requests: list[dict], items: dict, refs: dict, preds: dict, *, official_allowed: bool = True) -> dict:
     from .score import canonical_hash
-    rows = [score_item(items[q["item_id"]], refs.get(q["item_id"]), preds.get(q["item_id"])) for q in requests]
+    rows = [score_item(items[q["item_id"]], refs.get(q["item_id"]), preds.get(q["item_id"]), official_allowed)
+            for q in requests]
     summary = aggregate(rows, items, refs)
     return {"scorer_version": SCORER_VERSION, "track": "track2", "items": rows, "summary": summary,
             "result_hash": canonical_hash({"items": rows, "summary": summary})}

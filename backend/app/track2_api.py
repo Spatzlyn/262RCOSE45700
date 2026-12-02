@@ -71,6 +71,8 @@ def runs():
         meta, res = t2.run_meta(rid), t2.result(rid)
         s = res["summary"]
         out.append({"run_id": rid, "label": meta.get("label"), "data_kind": meta.get("data_kind"),
+                    "official": t2.official_allowed(rid) and meta.get("data_kind") == "real",
+                    "response_policy": meta.get("response_policy"),
                     "n_requests": s["n_requests"], "n_eligible": s["n_eligible"],
                     "target_acc": s["overall"]["target_acc"]["value"], "miou": s["overall"]["miou"]["value"]})
     return {"runs": out}
@@ -80,6 +82,7 @@ def runs():
 def report(run_id: str):
     meta = _run_or_404(run_id)
     res = t2.result(run_id)
+    meta = {**meta, "official": t2.official_allowed(run_id) and meta.get("data_kind") == "real"}
     return {"run_id": run_id, "run": meta, "versions": _versions(res), **res["summary"],
             "definitions": {"denominator": "Reviewed, Positive within H, single target visible at decision time",
                             "selection": "TargetAcc = share of items whose chosen candidate is the target",

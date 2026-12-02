@@ -1,48 +1,64 @@
-# Team 1 · 생활도로 VLM 평가 벤치마크
+# Team 1 · 한국 생활도로 VLM 평가 벤치마크
 
-2026-11-20 카카오모빌리티 멘토링 대비 부분 재설계(v1.1-review)의 종합 개발·검토 브랜치: `kakao1120_revision`.
+2026-12-02 통합 제출 기준본 (`release/final-20261202`). 개발 브랜치별 최신 작업, 합의 데이터, 실제 모델 출력, 평가 서버·화면 및 추가 정합성 검증을 한 곳에 모았다. 현재의 재현 가능한 결과와 최종 제출까지의 미완료 항목을 명시한다. 기존 `main`과 역할별 브랜치는 그대로 보존한다.
 
-기존 Track 1 의도 및 데이터·모델·채점·서비스 구조를 유지하면서 R1(점유), R2(연결부), R3(가림)과 보조 속성 4개(연결부 이용자, 전방 가림, 측방 가림, 병목)를 분리한다. v1.0 Run·정답·출력 기록은 별도 버전으로 보존하며 v1.0과 v1.1 점수를 섞지 않는다.
+## 제출 자료 (처음 보는 경우 이 순서대로)
 
-**[최신 데이터 검토 자료](data_handoff/README.md)** · 공통 Pilot 6장 합의 GT, 추가 3장 대조, Track 2 후보 4건
+| 자료 | 내용 |
+|---|---|
+| [최종 산출물·현황 보고서](docs/final/2026-12-02/PROJECT_STATUS.md) | 프로젝트 기여점, Track 1/2 결과, 구현·검수 범위, 실험 해석, 남은 일정 |
+| [진행 이력·피드백 반영](docs/final/2026-12-02/PROGRESS.md) | 초기 명세부터 11/20 개정·11/27 중간 발표·12/02 통합까지의 변경 근거 |
+| [기술 명세 v1.1](pm/SPEC_v11.md) · [현행 평가 계약](docs/final/2026-12-02/EVALUATION_CONTRACT.md) | R1–R3 및 보조 속성, 채점 게이트, 데이터·Run 계약, 최신 수정 사항 |
+| [재현·실행 가이드](docs/final/2026-12-02/REPRODUCE.md) | CPU 테스트, 실제 저장 Run 조회, Track 2 v2 실행 절차, 원천 데이터 조건 |
+| [결과 파일](docs/final/2026-12-02/) | 실제 저장 Run 재평가 JSON·CSV, 데이터 및 Polygon 검증, 브라우저 검증, 검수 양식 |
+| [최종 실험 계획](docs/final/2026-12-02/final_experiment_protocol.md) · [포스터 원고 초안](docs/final/2026-12-02/POSTER_DRAFT.md) | 독립 Test·Base/Tuned 비교 조건 및 포스터에 사용할 현재 결과. 최종 수치는 검증 후 갱신 |
 
-## 역할별 최신 작업 위치
+## 프로젝트 범위
 
-| 담당 | 폴더 | 주요 자료 |
+| Track | 평가 목표 | 현재 범위 |
 |---|---|---|
-| 윤유경 · PM | [pm/](pm/) | [진행 요약·인수인계](README_v11_HANDOFF.md), [개정 명세](pm/SPEC_v11.md), 역할 명세 원본, 발표자료 링크 |
-| 한태문 · 데이터 | [data_v11/](data_v11/) | 6장 v1.1 Draft, 후보 6장 카탈로그, 3장 독립 라벨링 양식, 수집 그룹 분리 및 이전 라벨 자료 |
-| 하경흠 · 모델 | [ai_model/](ai_model/) | 기존 실제 Base 추론 패키지, [v1.1 모델 프롬프트 명세](ai_model/MODEL_PROMPT_v11.md), GPU 워커의 신규 A/B 프롬프트 링크 |
-| 문혜승 · 백엔드 | [backend/](backend/) | FastAPI, 평가·대응 채점, 데이터 버전, 저장·조회, 마이그레이션, 33개 자동 테스트. [개정 안내](backend/REVISION_README.md) |
-| 고연오 · 프론트 | [frontend/](frontend/) | [v1.1 F1~F5 API 연결 Viewer](frontend/f3-f5/app.html), 원형·템플릿·검증 코드. [개정 안내](frontend/REVISION_README.md) |
-| 이전 산출물·발표 자료 | [docs/](docs/) · [benchmark/](benchmark/) | [11/20 발표 PDF](docs/mentoring/2026-11-20/Team1_Kakao_Mentoring_2026-11-20.pdf), [11/6 발표 PDF](docs/presentations/Kakao_VLM_Benchmark_Initial_Results.pdf), [기존 벤치마크 명세 PDF](docs/benchmark/Kakao_Road_VLM_Benchmark_Spec_Final.pdf), 기존 데이터·모델 실험 기록, v0 문항 및 채점기 |
+| 1 · 공간 관계 이해 | 생활도로 이미지에서 진행 공간, 점유·연결부·가림 및 보조 속성을 평가 | 합의 Pilot 6장·7개 판정 필드, 모델 재추론 및 채점, F1–F5 조회 |
+| 2 · 미래 위험 대상 예측 | 사고 전 영상의 판단 시점에서 위험 관련 보행자 식별·위치 특정 | 4개 사고 영상, 28개 판단 시점, 기존 출력 56개 검증·진단, v2 실행 코드 및 화면 |
+| 3 · 자차 움직임 | 실제 자차 움직임에 관한 추가 주행 판단 검증 | 후속 연구 범위. 이번 제출 기준본의 실험 결과 없음 |
 
-## 실행 및 상태
+## 역할별 작업 및 코드
+
+| 담당 | 주요 위치 |
+|---|---|
+| 윤유경 · PM | [pm/](pm/), [명세](pm/SPEC_v11.md), [최종 통합 문서](docs/final/2026-12-02/) |
+| 한태문 · 데이터 | [data_handoff/](data_handoff/), [Pilot 6 합의 GT](data_handoff/pilot6/), [추가 3장 검토](data_handoff/pilot3/), [Track 2 후보](data_handoff/track2/), [v1.1 초기 데이터](data_v11/) |
+| 하경흠 · 모델 | [ai_model/](ai_model/), [Track 1 실험](ai_model/track1/), [Track 2 실험 및 runner](ai_model/track2/), [기존 추론 패키지](ai_model/inference/) |
+| 문혜승 · 백엔드 | [backend/](backend/), [저장 Run](backend/store/), [평가 기록](docs/backend/), [채점 도구](backend/tools/) |
+| 고연오 · 프론트 | [frontend/](frontend/), [통합 Viewer](frontend/f3-f5/app.html), [템플릿](frontend/f3-f5/template.html) |
+
+## 현재 확인된 핵심 수치
+
+| 항목 | 수치·상태 |
+|---|---|
+| Track 1 | 6장 합의 상태 GT, 42개 판정 필드. Rev6 첫 응답 형식 6/6, 판정 일치 23/42 (54.8%). 기존 A/B 원시 형식 각각 0/6. 독립 Test 성능 아님 |
+| Track 2 | 4개 영상·28개 시점, 모델 제출 원문 해시 56/56 일치. Draft 진단에서 대상 16/28, 모델 직접 위치 mIoU 0. 공식 점수 N/A |
+| 데이터 준비 | 원천 이미지 해시 12/12 확인, 11개 Source Group. Train 0·독립 Test 0. 원천 Polygon 111개 중 95개 위상 검사 통과, 사람 검수 0개 |
+| 통합 검증 | 자동화 테스트 67개 통과 + 로컬 API–브라우저 4개 시나리오 통과 (Track 2 실제 영상 재생 제외) |
+
+현재 자료는 개발 Pilot과 Draft 진단의 보고서다. 최종 Base/Tuned 실험, 완전한 GT, 독립 Test, Track 2 실제 충돌 검수 및 GPU v2 재추론은 아직 수행되지 않았다. [수치별 해석](docs/final/2026-12-02/PROJECT_STATUS.md) 참고.
+
+## 로컬 실행
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r backend/requirements-dev.txt
+pip install -r backend/requirements-dev.txt -r docs/final/2026-12-02/requirements-qa.txt
+python -m pytest -q backend/tests ai_model/track2/test_run_track2_v2.py ai_model/inference/tests/test_package.py
+# 팀의 승인된 원천 이미지 경로를 지정 (원본 없는 경우 사진 표시 제외)
 export IMAGE_ROOT=/data/aihub_71784/images
 export BOOTSTRAP_B=20
-python -m pytest backend/tests -q
 python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8888
 ```
 
-브라우저에서 `frontend/f3-f5/app.html`을 열고 `http://localhost:8888` 연결. v1.1 A/B Preview는 추론을 실행하지 않은 검토용 Run. 실제 저장 v1.0 Base와 함께 조회 가능. 상세 실행, 배포 및 데이터 적용 순서는 [인수인계](README_v11_HANDOFF.md) 참조.
+`frontend/f3-f5/app.html`을 열어 API `http://localhost:8888`에 연결한다. 실제 저장 Run `v11_a_rev6_pilot6` 및 Track 2 `t2_pilot28_gemma_base`를 조회할 수 있다. 신규 실행·검수·등록은 별도 Store 복제본에서 진행하며 원본 Run을 덮어쓰지 않는다. [전체 재현 안내](docs/final/2026-12-02/REPRODUCE.md).
 
-| 확인된 사항 | 아직 필요한 사항 |
-|---|---|
-| 기존 Pilot 6개 Draft + 6개 후보 카탈로그, 독립 라벨링 도구, 버전 분할 | 2인 검수·합의, Reviewed GT, 독립 그룹 Test 확보·freeze |
-| 신규 A/B 프롬프트 및 스키마와 기존 GPU 워커 연결 | 실제 GPU A/B 각 6장 추론, Tuned 모델 별도 실험 |
-| 로컬 백엔드 테스트 및 F1~F5 실제 사진/API 연결 검증 | AWS 운영 적용·운영 환경 회귀 검증 |
-| v1.1 핵심 9칸·보조 지표, 부분 검수와 미산출 처리 | 공식 성능 점수, 금지 대응 및 사람 진술 검수, Track 2/3 별도 입력 |
+## 이전 자료 (역사적 버전)
 
-통합 브랜치 재검증: 백엔드 33개 + 기존 모델 CPU 패키지 검사 4개 = 37개 통과. F1~F5 브라우저 검사 및 독립 라벨링 양식 검사 통과. 근거는 [검증 기록](pm/VERIFICATION_1120.md) 참고.
-
-## 기존 역할별 브랜치와 자료 보존
-
-- [데이터 원본 작업](https://github.com/Spatzlyn/262RCOSE45700/tree/work/data-1115/docs/data/pilot_1115): 원본 이미지·AI Hub 원본 라벨은 기존 작업 브랜치 또는 승인된 AWS 데이터 경로 사용. 공개 종합 브랜치에 새로 복제하지 않음.
-- [모델](https://github.com/Spatzlyn/262RCOSE45700/tree/work/model-1115), [백엔드](https://github.com/Spatzlyn/262RCOSE45700/tree/work/backend-1115), [프론트](https://github.com/Spatzlyn/262RCOSE45700/tree/work/frontend-1115): 기존 브랜치 변경 없음.
-- [초기 v0 벤치마크](https://github.com/Spatzlyn/262RCOSE45700/tree/feat/benchmark-v0): 이전 실험 및 Track 2의 초기 작업 기록.
-- 원본 데이터·실제 키/인증 정보·모델 가중치·비공개 AI 독립 답안·개별 라벨러 답안·생성 캐시 제외. 새 GPU 실행 및 운영 배포는 하지 않음.
+- [초기 발표](docs/presentations/Kakao_VLM_Benchmark_Initial_Results.pdf), [v1.0 명세 PDF](docs/benchmark/Kakao_Road_VLM_Benchmark_Spec_Final.pdf), [11/20 카카오 발표](docs/mentoring/2026-11-20/Team1_Kakao_Mentoring_2026-11-20.pdf), [11/20 당시 인수인계](README_v11_HANDOFF.md).
+- [기존 벤치마크 코드](benchmark/), [이전 실험·모델 기록](docs/model/). 과거 문서의 당시 미완료 표시는 최신 진행 보고서와 구분한다.
+- 원본 AI Hub 이미지·영상·라벨, 비공개 독립 검토 답안, 모델 가중치, 인증 정보 및 캐시는 새로 커밋하지 않았다. 승인된 팀 저장소에서만 원본에 접근한다.
