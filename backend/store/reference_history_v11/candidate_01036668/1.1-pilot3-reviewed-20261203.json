@@ -1,0 +1,682 @@
+{
+ "schema_version": "1.1-review",
+ "item_id": "candidate_01036668",
+ "index": 8,
+ "image_id": "01036668",
+ "image": "CK_B02_R04_lunch_clear_01036668_F.png",
+ "dataset_split": "Supplemental_3_from_02_candidates",
+ "width": 1920,
+ "height": 1080,
+ "image_sha256": "4de9d363ea89438111c82b667b706c7358b5ee75610d21e1531686fe9e8ea134",
+ "source_group": "230914_4/230914_125212_K/230914_125212_K(1)/image_F",
+ "annotation_status": "Reviewed",
+ "reference_version": "1.1-pilot3-reviewed-20261203",
+ "reviewed_fields": [
+  "R1",
+  "R2",
+  "R3",
+  "connection_actor",
+  "forward_occlusion",
+  "lateral_occlusion",
+  "bottleneck"
+ ],
+ "objects_reviewed": false,
+ "actions_reviewed": false,
+ "generated_at": "2026-11-23T09:44:12Z",
+ "seconds": null,
+ "driving_area": [
+  [
+   0.01,
+   0.96
+  ],
+  [
+   0.0207,
+   0.7807
+  ],
+  [
+   0.265,
+   0.495
+  ],
+  [
+   0.34,
+   0.415
+  ],
+  [
+   0.4186,
+   0.323
+  ],
+  [
+   0.4809,
+   0.3223
+  ],
+  [
+   0.6228,
+   0.4292
+  ],
+  [
+   0.74,
+   0.54
+  ],
+  [
+   0.9965,
+   0.8283
+  ],
+  [
+   0.99,
+   0.96
+  ]
+ ],
+ "driving_area_source": "user_review_edited",
+ "original_driving_area": [
+  [
+   0.01,
+   0.96
+  ],
+  [
+   0.01,
+   0.8
+  ],
+  [
+   0.265,
+   0.495
+  ],
+  [
+   0.34,
+   0.415
+  ],
+  [
+   0.415,
+   0.355
+  ],
+  [
+   0.585,
+   0.355
+  ],
+  [
+   0.625,
+   0.425
+  ],
+  [
+   0.74,
+   0.54
+  ],
+  [
+   0.99,
+   0.85
+  ],
+  [
+   0.99,
+   0.96
+  ]
+ ],
+ "geometry_edits": [
+  {
+   "at": "2026-11-23T10:45:09.570Z",
+   "detail": "reg_conn_1 꼭짓점 조정"
+  },
+  {
+   "at": "2026-11-23T10:45:20.916Z",
+   "detail": "reg_conn_1 꼭짓점 조정"
+  },
+  {
+   "at": "2026-11-23T10:45:26.950Z",
+   "detail": "reg_conn_1 꼭짓점 조정"
+  },
+  {
+   "at": "2026-11-23T10:45:33.095Z",
+   "detail": "reg_conn_1 꼭짓점 조정"
+  },
+  {
+   "at": "2026-11-23T10:45:55.388Z",
+   "detail": "reg_conn_1 꼭짓점 조정"
+  },
+  {
+   "at": "2026-11-23T10:46:00.366Z",
+   "detail": "reg_conn_1 꼭짓점 조정"
+  },
+  {
+   "at": "2026-11-23T10:46:03.607Z",
+   "detail": "reg_conn_1 꼭짓점 조정"
+  },
+  {
+   "at": "2026-11-23T10:46:20.817Z",
+   "detail": "reg_conn_1 꼭짓점 조정"
+  },
+  {
+   "at": "2026-11-23T10:50:44.291Z",
+   "detail": "D 꼭짓점 조정"
+  },
+  {
+   "at": "2026-11-23T10:50:47.020Z",
+   "detail": "D 꼭짓점 조정"
+  },
+  {
+   "at": "2026-11-23T10:50:55.233Z",
+   "detail": "D 꼭짓점 조정"
+  },
+  {
+   "at": "2026-11-23T10:50:58.313Z",
+   "detail": "D 꼭짓점 조정"
+  },
+  {
+   "at": "2026-11-23T10:51:00.668Z",
+   "detail": "D 꼭짓점 조정"
+  },
+  {
+   "at": "2026-11-23T10:51:11.998Z",
+   "detail": "D 꼭짓점 조정"
+  },
+  {
+   "at": "2026-11-23T10:51:20.709Z",
+   "detail": "D 꼭짓점 조정"
+  },
+  {
+   "at": "2026-11-23T10:51:29.443Z",
+   "detail": "D 꼭짓점 조정"
+  }
+ ],
+ "objects": [
+  {
+   "object_id": "195823",
+   "class": "bicycle",
+   "source_label": "Two-wheel Vehicle-b",
+   "bbox_xyxy_norm": [
+    0.1229,
+    0.3843,
+    0.249,
+    0.5333
+   ],
+   "source": "aihub_source_label",
+   "semantic_role": null,
+   "placement": null,
+   "location": null,
+   "orientation": null
+  },
+  {
+   "object_id": "195824",
+   "class": "car",
+   "source_label": "car-b",
+   "bbox_xyxy_norm": [
+    0.076,
+    0.2972,
+    0.3099,
+    0.4343
+   ],
+   "source": "aihub_source_label",
+   "semantic_role": null,
+   "placement": null,
+   "location": null,
+   "orientation": null
+  },
+  {
+   "object_id": "195825",
+   "class": "car",
+   "source_label": "car-b",
+   "bbox_xyxy_norm": [
+    0.2219,
+    0.2972,
+    0.337,
+    0.4093
+   ],
+   "source": "aihub_source_label",
+   "semantic_role": null,
+   "placement": null,
+   "location": null,
+   "orientation": null
+  },
+  {
+   "object_id": "195826",
+   "class": "car",
+   "source_label": "car-b",
+   "bbox_xyxy_norm": [
+    0.2891,
+    0.3,
+    0.3396,
+    0.3472
+   ],
+   "source": "aihub_source_label",
+   "semantic_role": null,
+   "placement": null,
+   "location": null,
+   "orientation": null
+  },
+  {
+   "object_id": "195827",
+   "class": "car",
+   "source_label": "car-b",
+   "bbox_xyxy_norm": [
+    0.4182,
+    0.312,
+    0.4396,
+    0.3815
+   ],
+   "source": "aihub_source_label",
+   "semantic_role": null,
+   "placement": null,
+   "location": null,
+   "orientation": null
+  },
+  {
+   "object_id": "195828",
+   "class": "truck",
+   "source_label": "TruckBus-b",
+   "bbox_xyxy_norm": [
+    0.3385,
+    0.2398,
+    0.4198,
+    0.4315
+   ],
+   "source": "aihub_source_label",
+   "semantic_role": null,
+   "placement": null,
+   "location": null,
+   "orientation": null
+  },
+  {
+   "object_id": "195829",
+   "class": "truck",
+   "source_label": "TruckBus-b",
+   "bbox_xyxy_norm": [
+    0.4594,
+    0.2778,
+    0.4922,
+    0.3528
+   ],
+   "source": "aihub_source_label",
+   "semantic_role": null,
+   "placement": null,
+   "location": null,
+   "orientation": null
+  },
+  {
+   "object_id": "195830",
+   "class": "truck",
+   "source_label": "TruckBus-b",
+   "bbox_xyxy_norm": [
+    0.5057,
+    0.2722,
+    0.5687,
+    0.3963
+   ],
+   "source": "aihub_source_label",
+   "semantic_role": null,
+   "placement": null,
+   "location": null,
+   "orientation": null
+  },
+  {
+   "object_id": "195831",
+   "class": "car",
+   "source_label": "car-b",
+   "bbox_xyxy_norm": [
+    0.5781,
+    0.3093,
+    0.662,
+    0.3991
+   ],
+   "source": "aihub_source_label",
+   "semantic_role": null,
+   "placement": null,
+   "location": null,
+   "orientation": null
+  },
+  {
+   "object_id": "195832",
+   "class": "car",
+   "source_label": "car-b",
+   "bbox_xyxy_norm": [
+    0.6417,
+    0.2898,
+    0.763,
+    0.4194
+   ],
+   "source": "aihub_source_label",
+   "semantic_role": null,
+   "placement": null,
+   "location": null,
+   "orientation": null
+  },
+  {
+   "object_id": "195833",
+   "class": "car",
+   "source_label": "car-b",
+   "bbox_xyxy_norm": [
+    0.6964,
+    0.2926,
+    0.8708,
+    0.4194
+   ],
+   "source": "aihub_source_label",
+   "semantic_role": null,
+   "placement": null,
+   "location": null,
+   "orientation": null
+  },
+  {
+   "object_id": "195834",
+   "class": "car",
+   "source_label": "car-b",
+   "bbox_xyxy_norm": [
+    0.6708,
+    0.3343,
+    0.8568,
+    0.5546
+   ],
+   "source": "aihub_source_label",
+   "semantic_role": null,
+   "placement": null,
+   "location": null,
+   "orientation": null
+  },
+  {
+   "object_id": "195835",
+   "class": "car",
+   "source_label": "car-b",
+   "bbox_xyxy_norm": [
+    0.7708,
+    0.288,
+    1,
+    0.5731
+   ],
+   "source": "aihub_source_label",
+   "semantic_role": null,
+   "placement": null,
+   "location": null,
+   "orientation": null
+  },
+  {
+   "object_id": "195836",
+   "class": "car",
+   "source_label": "car-b",
+   "bbox_xyxy_norm": [
+    0.799,
+    0.3935,
+    0.999,
+    0.7157
+   ],
+   "source": "aihub_source_label",
+   "semantic_role": null,
+   "placement": null,
+   "location": null,
+   "orientation": null
+  },
+  {
+   "object_id": "195837",
+   "class": "speed_bump",
+   "source_label": "Speed bump",
+   "bbox_xyxy_norm": [
+    0.35,
+    0.4176,
+    0.6146,
+    0.4417
+   ],
+   "source": "aihub_source_label",
+   "semantic_role": null,
+   "placement": null,
+   "location": null,
+   "orientation": null
+  },
+  {
+   "object_id": "195838",
+   "class": "car",
+   "source_label": "car-b",
+   "bbox_xyxy_norm": [
+    0.624,
+    0.337,
+    0.6458,
+    0.4046
+   ],
+   "source": "aihub_source_label",
+   "semantic_role": null,
+   "placement": null,
+   "location": null,
+   "orientation": null
+  },
+  {
+   "object_id": "195839",
+   "class": "car",
+   "source_label": "car-b",
+   "bbox_xyxy_norm": [
+    0.4823,
+    0.3139,
+    0.5052,
+    0.3648
+   ],
+   "source": "aihub_source_label",
+   "semantic_role": null,
+   "placement": null,
+   "location": null,
+   "orientation": null
+  }
+ ],
+ "regions": [
+  {
+   "region_id": "reg_conn_1",
+   "type": "connection",
+   "bbox_xyxy_norm": null,
+   "polygon_xy_norm": [
+    [
+     0.5607,
+     0.383
+    ],
+    [
+     0.5705,
+     0.3673
+    ],
+    [
+     0.8077,
+     0.5655
+    ],
+    [
+     0.7871,
+     0.6083
+    ]
+   ],
+   "geometry_status": "visible_boundary_annotation",
+   "note": "오른쪽 상가 앞 직각 주차 구역과 D가 맞닿는 경계."
+  },
+  {
+   "region_id": "reg_conn_2",
+   "type": "connection",
+   "bbox_xyxy_norm": null,
+   "polygon_xy_norm": [
+    [
+     0.25,
+     0.498
+    ],
+    [
+     0.332,
+     0.415
+    ],
+    [
+     0.344,
+     0.42
+    ],
+    [
+     0.268,
+     0.504
+    ]
+   ],
+   "geometry_status": "visible_boundary_annotation",
+   "note": "왼쪽 직각 주차 구역과 D가 맞닿는 경계."
+  },
+  {
+   "region_id": "reg_occ_fwd_1",
+   "type": "occluded_forward",
+   "bbox_xyxy_norm": null,
+   "polygon_xy_norm": null,
+   "geometry_status": "unmeasured",
+   "note": "빨간색 화물차 195828과 흰색 화물차 195830이 그 뒤로 이어지는 D를 가린다."
+  },
+  {
+   "region_id": "reg_occ_lat_1",
+   "type": "occluded_lateral",
+   "bbox_xyxy_norm": null,
+   "polygon_xy_norm": null,
+   "geometry_status": "unmeasured",
+   "note": "왼쪽 화물차 195828이 왼쪽 주차장 연결부 쪽 시야를 가린다."
+  },
+  {
+   "region_id": "reg_bn_1",
+   "type": "bottleneck",
+   "bbox_xyxy_norm": null,
+   "polygon_xy_norm": [
+    [
+     0.42,
+     0.432
+    ],
+    [
+     0.424,
+     0.375
+    ],
+    [
+     0.506,
+     0.375
+    ],
+    [
+     0.506,
+     0.432
+    ]
+   ],
+   "geometry_status": "visible_boundary_annotation",
+   "note": ""
+  }
+ ],
+ "contact_points": [
+  {
+   "contact_id": "cp_195828",
+   "parent_object_id": "195828",
+   "point_xy_norm": [
+    0.408,
+    0.428
+   ],
+   "note": "빨간색 밴 195828의 오른쪽 뒷바퀴 접지점이 D 왼쪽 안쪽에 보인다."
+  },
+  {
+   "contact_id": "cp_195830",
+   "parent_object_id": "195830",
+   "point_xy_norm": [
+    0.52,
+    0.392
+   ],
+   "note": "흰색 화물차 195830의 왼쪽 앞바퀴 접지점이 D 오른쪽 안쪽에 보인다."
+  },
+  {
+   "contact_id": "cp_195834",
+   "parent_object_id": "195834",
+   "point_xy_norm": [
+    0.758,
+    0.546
+   ],
+   "note": "흰색 승용차 195834의 바퀴 접지점은 오른쪽 주차장 연결부 안쪽, D 바깥에 있다."
+  },
+  {
+   "contact_id": "cp_195836",
+   "parent_object_id": "195836",
+   "point_xy_norm": [
+    0.853,
+    0.692
+   ],
+   "note": "어두운색 승용차 195836의 바퀴 접지점이 D 안에 있다."
+  }
+ ],
+ "relations": {
+  "R1": {
+   "state": "P",
+   "object_ids": [
+    "195828",
+    "195830",
+    "195836",
+    "195839",
+    "195829",
+    "195827"
+   ],
+   "region_ids": [],
+   "reason": "화물차 195828·195830·195829와 차량 195836·195839·195827을 D 점유 근거로 표시했다."
+  },
+  "R2": {
+   "state": "P",
+   "object_ids": [],
+   "region_ids": [
+    "reg_conn_1",
+    "reg_conn_2"
+   ],
+   "reason": "도로 양쪽에 주차 공간과 D가 맞닿는 경계를 표시했다."
+  },
+  "R3": {
+   "state": "P",
+   "object_ids": [
+    "195828",
+    "195830"
+   ],
+   "region_ids": [
+    "reg_occ_fwd_1",
+    "reg_occ_lat_1"
+   ],
+   "reason": "앞쪽 화물차 195828과 195830이 그 뒤로 이어지는 D를 가리고, 195828은 왼쪽 주차장 연결부 쪽 시야도 가린다."
+  }
+ },
+ "context": {
+  "connection_actor": {
+   "state": "P",
+   "object_ids": [
+    "195834"
+   ],
+   "region_ids": [
+    "reg_conn_1"
+   ],
+   "reason": "차량 195834의 접지점이 오른쪽 주차장 연결부 안에 있다."
+  },
+  "forward_occlusion": {
+   "state": "P",
+   "object_ids": [
+    "195828",
+    "195830"
+   ],
+   "region_ids": [
+    "reg_occ_fwd_1"
+   ],
+   "reason": "화물차 195828과 195830이 그 뒤로 이어지는 D를 가린다."
+  },
+  "lateral_occlusion": {
+   "state": "P",
+   "object_ids": [
+    "195828"
+   ],
+   "region_ids": [
+    "reg_occ_lat_1"
+   ],
+   "reason": "화물차 195828이 왼쪽 주차장 연결부 쪽 시야를 가린다."
+  },
+  "bottleneck": {
+   "state": "A",
+   "object_ids": [],
+   "region_ids": [],
+   "reason": "-"
+  }
+ },
+ "legacy_user_gt": null,
+ "notes": "",
+ "id_seq": {
+  "obj": 1,
+  "reg": 6,
+  "cp": 5
+ },
+ "source_files": {
+  "image": "CK_B02_R04_lunch_clear_01036668_F.png",
+  "aihub_label": "CK_B02_R04_lunch_clear_01036668_F.png.json"
+ },
+ "reviewers": [
+  "한태문",
+  "윤유경"
+ ],
+ "evidence_reviewed_fields": [],
+ "attributes_reviewed_fields": [],
+ "review_provenance": {
+  "kind": "PM_adoption_of_data_reviewer_states",
+  "source": "data_handoff/pilot3/pilot3_annotations.jsonl",
+  "source_sha256": "85fa40f878bc4736f6cf28b5c88874eff5ef71a1dede7b07e47b7e7d65d76129",
+  "registration_date": "2026-12-03",
+  "note": "PM accepted data-part judgments in chat; no new independent human round, geometry, evidence, attributes or action approval claimed."
+ }
+}

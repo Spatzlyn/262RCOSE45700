@@ -129,17 +129,18 @@ def t2_diagnostic(model_root):
     }, rows
 
 
-def data_readiness(image_root,data_root):
+def data_readiness(image_root,data_root,split_version="v11-pilot-dev-20261203"):
     rows=[]
     items={k:v for k,v in store.items().items() if v["data_kind"]=="real"}
     refs=store.references("1.1-review")
     additional=readrows(data_root/"data_handoff/pilot3/pilot3_annotations.jsonl")
     drafts={r["image_sha256"]:r for r in additional}
-    split=store.split("v11-pilot-dev")["assignments"]
+    split=store.split(split_version)["assignments"]
     for key,it in items.items():
-        r=refs.get(key) if key.startswith("pilot_") else drafts.get(it["image_sha256"]) or refs.get(key)
+        r=refs.get(key) or drafts.get(it["image_sha256"])
         r=r or {}
         image=image_root/it["image_file"]
+        if not image.is_file(): image=image_root/it["image_relpath"]
         rows.append({"item_id":key,"image_file":it["image_file"],"source_group":it["source_group_id"],
                      "image_hash_verified":image.is_file() and sha(image)==it["image_sha256"],
                      "split":split.get(key,"unassigned"),"review_status":r.get("annotation_status","Missing"),
@@ -147,7 +148,7 @@ def data_readiness(image_root,data_root):
                      "objects_reviewed":bool(r.get("objects_reviewed")),
                      "evidence_reviewed_fields":len(r.get("evidence_reviewed_fields",[])),
                      "actions_reviewed":bool(r.get("actions_reviewed")),
-                     "previous_pilot_or_review":key.startswith("pilot_") or it["image_sha256"] in drafts,
+                     "previous_pilot_or_review":key.startswith(("pilot_","candidate_")) or it["image_sha256"] in drafts,
                      "training_ready":False,
                      "reason":"Pilot/Dev exposure; incomplete full-schema GT" if r else "No reviewed GT; group split required"})
     return rows
@@ -199,6 +200,7 @@ def main():
     p.add_argument("--data-root",required=True,type=Path)
     p.add_argument("--images-root",required=True,type=Path)
     p.add_argument("--labels-root",required=True,type=Path)
+    p.add_argument("--split-version",default="v11-pilot-dev-20261203",help="Current split; report outputs retain their historical versions")
     a=p.parse_args()
     a.out.mkdir(parents=True,exist_ok=False)
     t1,rows=score_t1()
@@ -207,7 +209,7 @@ def main():
     t2res,t2rows=t2_diagnostic(a.model_root)
     save(a.out/"track2_diagnostic.json",t2res)
     csv_out(a.out/"track2_items.csv",t2rows)
-    data=data_readiness(a.images_root,a.data_root)
+    data=data_readiness(a.images_root,a.data_root,a.split_version)
     csv_out(a.out/"track1_data_readiness.csv",data)
     geo=source_geometry(data,a.labels_root)
     (a.out/"source_polygon_index.jsonl").write_text("".join(json.dumps(x,ensure_ascii=False)+"\n" for x in geo),encoding="utf-8")
