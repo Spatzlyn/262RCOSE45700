@@ -8,7 +8,8 @@
 |---|---|
 | [최종 산출물·현황 보고서](docs/final/2026-12-02/PROJECT_STATUS.md) | 프로젝트 기여점, Track 1/2 결과, 구현·검수 범위, 실험 해석, 남은 일정 |
 | [진행 이력·피드백 반영](docs/final/2026-12-02/PROGRESS.md) | 초기 명세부터 11/20 개정·11/27 중간 발표·12/02 통합까지의 변경 근거 |
-| [기술 명세 v1.1](pm/SPEC_v11.md) · [현행 평가 계약](docs/final/2026-12-02/EVALUATION_CONTRACT.md) | R1–R3 및 보조 속성, 채점 게이트, 데이터·Run 계약, 최신 수정 사항 |
+| [기술 명세서 v1.1 (12/03 PDF)](docs/benchmark/Team1_Road_VLM_Technical_Spec_v1.1_LaTeX.pdf) · [LaTeX 원본](docs/benchmark/Team1_Road_VLM_Technical_Spec_v1.1_LaTeX.tex) | 최신 통합 기술 명세: 요구사항 ID, 판정·출력·채점 계약, API/UI, 인수 테스트 및 구현 현황 |
+| [v1.1 개정 검토안](pm/SPEC_v11.md) · [현행 평가 계약](docs/final/2026-12-02/EVALUATION_CONTRACT.md) | R1–R3 및 보조 속성, 채점 게이트, 데이터·Run 계약, 최신 수정 사항의 구현 근거 |
 | [재현·실행 가이드](docs/final/2026-12-02/REPRODUCE.md) | CPU 테스트, 실제 저장 Run 조회, Track 2 v2 실행 절차, 원천 데이터 조건 |
 | [결과 파일](docs/final/2026-12-02/) | 실제 저장 Run 재평가 JSON·CSV, 데이터 및 Polygon 검증, 브라우저 검증, 검수 양식 |
 | [최종 실험 계획](docs/final/2026-12-02/final_experiment_protocol.md) · [포스터 원고 초안](docs/final/2026-12-02/POSTER_DRAFT.md) | 독립 Test·Base/Tuned 비교 조건 및 포스터에 사용할 현재 결과. 최종 수치는 검증 후 갱신 |
@@ -25,7 +26,7 @@
 
 | 담당 | 주요 위치 |
 |---|---|
-| 윤유경 · PM | [pm/](pm/), [명세](pm/SPEC_v11.md), [최종 통합 문서](docs/final/2026-12-02/) |
+| 윤유경 · PM | [pm/](pm/), [기술 명세서](docs/benchmark/Team1_Road_VLM_Technical_Spec_v1.1_LaTeX.pdf), [최종 통합 문서](docs/final/2026-12-02/) |
 | 한태문 · 데이터 | [data_handoff/](data_handoff/), [Pilot 6 합의 GT](data_handoff/pilot6/), [추가 3장 검토](data_handoff/pilot3/), [Track 2 후보](data_handoff/track2/), [v1.1 초기 데이터](data_v11/) |
 | 하경흠 · 모델 | [ai_model/](ai_model/), [Track 1 실험](ai_model/track1/), [Track 2 실험 및 runner](ai_model/track2/), [기존 추론 패키지](ai_model/inference/) |
 | 문혜승 · 백엔드 | [backend/](backend/), [저장 Run](backend/store/), [평가 기록](docs/backend/), [채점 도구](backend/tools/) |
