@@ -140,6 +140,32 @@ def cmd_review(a):
             e.append(f"event_frame (sequence_frame_number of first contact) must be an integer 1..{N_FRAMES} when Reviewed")
         if not r.get("targets_confirmed"):
             e.append("targets_confirmed must be true (isObjectA targets checked by a person)")
+        allowed_ids = {it["item_id"] for it in clip_items}
+        overrides = r.get("target_overrides") or {}
+        if set(overrides) - allowed_ids or set(r.get("exclude_items", [])) - allowed_ids:
+            e.append("target_overrides/exclude_items contains an unknown item for this clip")
+        for it in clip_items:
+            iid = it["item_id"]
+            if iid not in overrides:
+                continue
+            override = overrides[iid]
+            allowed = {"target_candidate_ids", "n_targets", "target_visible", "target_box_xyxy_px",
+                       "target_review_note"}
+            if not isinstance(override, dict) or set(override) - allowed:
+                e.append(f"{iid}: override can change only target review fields")
+                continue
+            merged = {**(refs.get(iid) or {}), **override}
+            ids = merged.get("target_candidate_ids")
+            candidates = {c["candidate_id"]: c["bbox_xyxy_px"] for c in it["candidates"]}
+            if (not isinstance(ids, list) or any(type(x) is not int or x not in candidates for x in ids)
+                    or len(set(ids)) != len(ids) or merged.get("n_targets") != len(ids)):
+                e.append(f"{iid}: target IDs must be unique known candidate IDs and match n_targets")
+                continue
+            if len(ids) == 1 and (merged.get("target_visible") is not True or
+                                  merged.get("target_box_xyxy_px") != candidates[ids[0]]):
+                e.append(f"{iid}: visible single target needs the selected candidate Box")
+            if not ids and (merged.get("target_visible") is not False or merged.get("target_box_xyxy_px") is not None):
+                e.append(f"{iid}: unconfirmed target requires empty IDs, invisible and null Box")
         if e:
             errors[clip] = e
             continue

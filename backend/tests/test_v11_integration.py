@@ -25,10 +25,11 @@ def prediction():
 
 
 def test_preview_not_scored_and_version_isolated(client):
-    assert len(store.references(VERSION)) == 6
-    # 2026-11-25: consensus GT imported as Reviewed (7 judgment fields only; objects/evidence/actions not reviewed)
+    assert len(store.references(VERSION)) == 9
+    # 2026-12-03: six original + three approved state-only references.
     refs = store.references(VERSION).values()
-    assert {(x["annotation_status"], x["reference_version"]) for x in refs} == {("Reviewed", "1.1-pilot6-reviewed-20261125")}
+    assert {(x["annotation_status"], x["reference_version"]) for x in refs} == {
+        ("Reviewed", "1.1-pilot6-reviewed-20261125"), ("Reviewed", "1.1-pilot3-reviewed-20261203")}
     assert not any(x.get("objects_reviewed") or x.get("actions_reviewed") for x in refs)
     assert client.get(f"/api/runs/{PREVIEW}").json()["status"] == "review_only"
     report = client.get(f"/api/runs/{PREVIEW}/report").json()
@@ -117,7 +118,8 @@ def test_wrong_conditional_basis_and_v11_rollup():
 
 def test_quality_leak_and_freeze_not_promoted(client):
     quality = client.get("/api/quality", params={"schema_version": VERSION}).json()
-    assert quality["l1_l2"]["status"] == "not_computed" and quality["l3"]["n_reviewed"] == 6
+    assert quality["l1_l2"]["status"] == "not_computed" and quality["l3"]["n_reviewed"] == 9
+    assert len(store.split("v11-pilot-dev-20261203")["assignments"]) == 12
     assert sorted(quality["l3"]["empty_cells"]) == ["R2.A", "R3.U"]
     split = store.split("v11-pilot-dev")
     assert len(split["assignments"]) == 7 and set(split["assignments"].values()) == {"dev"}

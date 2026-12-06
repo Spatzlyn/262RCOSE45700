@@ -67,8 +67,8 @@ def source_metadata(label_path, image_name):
 
 def prepare(images_root, labels_root, existing, train_groups, test_groups, seed=42, dev_groups=0):
     from PIL import Image
-    if min(train_groups, test_groups) < 1 or dev_groups < 0:
-        raise ValueError('Train/Test must be non-empty, optional Dev >= 0')
+    if test_groups < 1 or min(train_groups, dev_groups) < 0:
+        raise ValueError('Test must be non-empty; optional Train/Dev >= 0')
     existing = [r for r in existing if r.get('data_kind') == 'real']
     excluded = {recording_key(r['source_group_id']) for r in existing}
     seen_hashes = {r['image_sha256'] for r in existing}

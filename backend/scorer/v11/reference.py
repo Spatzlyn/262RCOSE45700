@@ -75,4 +75,7 @@ def check_reference(ref, items):
         errors.append("evidence fields must have approved core states")
     if ref.get("actions_reviewed") and not set((*CORE, "bottleneck")).issubset(fields):
         errors.append("action approval requires all action condition fields")
+    if "instance_reviewed_fields" in ref:
+        from .instances import reference_errors
+        errors.extend(reference_errors(ref))
     return errors

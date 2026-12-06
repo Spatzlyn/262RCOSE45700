@@ -47,6 +47,8 @@ class TestIndependentTraining(unittest.TestCase):
             self.assertEqual((c,s,r),prepare(images,labels,existing,1,1)[:3])
             self.assertTrue(all(row['annotation_status']=='Unreviewed' and row['driving_area'] is None for row in r))
             self.assertEqual(len({recording_key(x['source_group_id']) for x in c}),3)
+            _,_,_,test_only,_=prepare(images,labels,existing,0,2)
+            self.assertEqual(test_only["new_counts"],{"train":0,"dev":0,"test":2})
             with self.assertRaisesRegex(ValueError,'Insufficient'):
                 prepare(images,labels,existing,3,3)
 

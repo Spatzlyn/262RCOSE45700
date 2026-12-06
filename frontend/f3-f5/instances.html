@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>생활도로 VLM · 개별 관계 평가</title>
+<style>
+:root{font:15px/1.55 system-ui;color:#202e44;background:#f3f5f9}
+*{box-sizing:border-box}body{max-width:1320px;margin:auto;padding:18px}header,section,article{border:1px solid #dce3ec;background:white;border-radius:12px;padding:16px;margin:12px 0}
+h1,h2,h3{line-height:1.3;margin:.35em 0}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}label{display:flex;align-items:center;gap:7px}
+input,select,button{font:inherit;padding:7px;border:1px solid #bdcad9;border-radius:6px}button{background:#1e467e;color:white;cursor:pointer}select,input{max-width:100%;min-width:120px}
+.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}.num{font-size:28px;color:#194b84;font-weight:700}
+.info{color:#51627b}.warn{color:#93550f;background:#fff5db;padding:9px;border-radius:6px}.status{padding:5px 8px;background:#e9eff8;border-radius:5px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid #dce3ec;padding:7px;text-align:left;overflow-wrap:anywhere}th{background:#edf2f7}
+.scroll{overflow:auto}.photo{position:relative;background:#f1f4fa}.photo img{display:block;width:100%;height:auto}.photo svg{position:absolute;inset:0;width:100%;height:100%}
+.TP{color:#168052}.FN{color:#bd2839}.FP{color:#b35c05}.dot{display:inline-block;width:11px;height:11px;border:2px solid currentColor;margin-right:5px}
+a{color:#1c56a0}.item{margin-top:8px}small{color:#54667e}
+</style>
+<header>
+<a href="app.html">← 기존 평가 플랫폼 (Track 1/2)</a>
+<h1>개별 공간 관계 평가 · 모델 비교</h1>
+<p>동일한 독립 Test에서 정답 관계를 얼마나 찾아냈는지 비교합니다. 점수는 이미지상 근접도와 누락을 반영하며 실제 거리나 사고 확률은 아닙니다.</p>
+<div class="row"><label>API <input id="api" value="http://127.0.0.1:8888" size="33"></label><button id="connect">연결</button><span id="status" class="status">연결 전</span></div>
+<div class="row"><label>모델/Run A <select id="a"></select></label><label>모델/Run B <select id="b"></select></label><button id="compare">비교</button></div>
+</header>
+<section id="gate"><p>새 Run을 등록하고 API를 연결하세요. 과거 상태 판정만 검수된 실험은 이 평가에서 N/A입니다.</p></section>
+<main id="summary" class="panel"></main>
+<section><h2>장면별 정답 근거 및 모델 오류</h2><p class="info"><span class="TP"><span class="dot"></span>검출</span> · <span class="FN"><span class="dot"></span>누락</span> · <span class="FP"><span class="dot"></span>오검출</span> · 파란색: 진행 영역 D. 정답의 검수 Polygon 또는 Box 및 모델 Box를 구분하여 표시합니다.</p>
+<label>장면 <select id="scene"></select></label><div id="details" class="panel"></div></section>
+<script>
+const $=x=>document.querySelector('#'+x), el=(tag,t)=>{const e=document.createElement(tag);if(t!=null)e.textContent=t;return e}, add=(p,t,v)=>{const e=el(t,v);p.append(e);return e};
+const pct=v=>v==null?'N/A':(v*100).toFixed(1)+'%', num=v=>v==null?'N/A':v.toFixed(1);
+const state=s=>({P:'있음',A:'없음',U:'불확실'}[s]||'N/A');
+let root='',data=null;
+const urlParams=new URLSearchParams(location.search);if(urlParams.get('api'))$('api').value=urlParams.get('api');
+async function get(path){const r=await fetch(root+path);if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+function table(p,headers,rows){const div=add(p,'div');div.className='scroll';const t=add(div,'table'),head=add(t,'tr');headers.forEach(x=>add(head,'th',x));rows.forEach(r=>{const row=add(t,'tr');r.forEach(x=>add(row,'td',String(x??'N/A')))})}
+function summary(x){
+  const p=el('article');add(p,'h2',x.model?.model_id||x.label||x.run_id);add(p,'small',x.run_id+' · '+(x.scope||'미확정 범위'));
+  const n=add(p,'div',num(x.summary?.composite_score));n.className='num';add(p,'span','종합 점수 / 100 (개별 관계 v1.2)');
+  if(!x.summary){add(p,'p',x.reason||'N/A').className='warn';return p}
+  const s=x.summary;add(p,'p',`상태 정확도 ${pct(s.state_accuracy)} (${s.state_correct}/${s.state_n}) · Strict Pass ${s.strict_pass_n}/${s.strict_eligible_n} · 요청 ${s.n_requests}건`);
+  if(s.composite_blockers.length)add(p,'p','종합 점수 제외: '+s.composite_blockers.join(', ')).className='warn';
+  table(p,['관계','정답','검출','누락','오검출','Recall','가중 F2'],Object.entries(s.relations).map(([k,r])=>[k,r.n_gt,r.tp,r.fn,r.fp,pct(r.recall),pct(r.weighted_f2)]));
+  for(const [key,label] of [['by_category','객체 유형별'],['by_proximity','근접도별'],['by_size','크기별']]){
+    add(p,'h3',label+' 정답 검출률');const rows=Object.entries(s.relations).flatMap(([k,r])=>Object.entries(r[key]).map(([g,v])=>[k,g,v.n_gt,v.tp,v.fn,pct(v.recall)]));
+    if(rows.length)table(p,['관계','분류','정답','검출','누락','Recall'],rows);else add(p,'p','검수된 양성 근거 없음');
+  }return p;
+}
+function overlay(svg,geom,color,label,polygon){
+  if(!geom)return;const p=polygon&&geom.polygon_xy_norm;
+  let shape=document.createElementNS('http://www.w3.org/2000/svg',p?'polygon':'rect');
+  let x,y;
+  if(p){shape.setAttribute('points',p.map(q=>q.map(v=>v*1000).join(',')).join(' '));[x,y]=p[0].map(v=>v*1000)}
+  else{const b=geom.bbox_xyxy_norm;if(!b)return;[x,y]=[b[0]*1000,b[1]*1000];shape.setAttribute('x',x);shape.setAttribute('y',y);shape.setAttribute('width',(b[2]-b[0])*1000);shape.setAttribute('height',(b[3]-b[1])*1000)}
+  shape.setAttribute('fill',color+'22');shape.setAttribute('stroke',color);shape.setAttribute('stroke-width','2');shape.setAttribute('vector-effect','non-scaling-stroke');if(!polygon)shape.setAttribute('stroke-dasharray','6 4');svg.append(shape);
+  const text=document.createElementNS('http://www.w3.org/2000/svg','text');text.setAttribute('x',x);text.setAttribute('y',Math.max(22,y));text.setAttribute('fill',color);text.setAttribute('font-size','23');text.textContent=label;svg.append(text)
+}
+function detail(run,iid){
+  const p=el('article');add(p,'h3',run.model?.model_id||run.run_id);const item=run.items.find(i=>i.item_id===iid);
+  if(!item){add(p,'p',run.reason||'해당 Run에 문항 없음');return p}
+  add(p,'p',`Strict Pass: ${item.strict_pass==null?'N/A':item.strict_pass?'Pass':'Fail'} · 출력: ${item.prediction_status} · ${item.annotation_status}`);
+  const photo=add(p,'div');photo.className='photo';const img=add(photo,'img');img.alt='실제 평가 사진';img.src=root+item.image_url;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 1000 1000');svg.setAttribute('preserveAspectRatio','none');photo.append(svg);
+  img.onerror=()=>{img.hidden=true;svg.hidden=true;add(photo,'p','원본 사진을 불러올 수 없습니다. IMAGE_ROOT 확인.').className='warn'};
+  if(item.driving_area)overlay(svg,{polygon_xy_norm:item.driving_area},'#2586d9','D',true);
+  const colors={TP:'#168052',FN:'#bd2839',FP:'#b35c05'}, rows=[];
+  for(const [rel,r] of Object.entries(item.relations)){
+    rows.push([rel,state(r.state_expected),state(r.state_predicted),r.status==='computed'?`${r.tp}/${r.n_gt}`:'N/A',r.fn,r.fp,r.reason||'']);
+    r.instances.forEach((v,i)=>{if(v.reference)overlay(svg,v.reference,colors[v.status],rel+' '+v.status+' GT '+(i+1),true);if(v.prediction)overlay(svg,v.prediction,colors[v.status],rel+' '+v.status+' Pred '+(i+1),false)})
+  }
+  table(p,['관계','GT','예측','검출/정답','누락','오검출','사유'],rows);
+  table(p,['관계','판정','정답 ID','예측 ID','IoU','유형','근접도','가중치'],Object.entries(item.relations).flatMap(([rel,r])=>r.instances.map(v=>[rel,v.status,v.reference?.id,v.prediction?.id,v.iou?.toFixed(3),v.category,v.proximity,v.weight])));
+  return p;
+}
+function pick(){const iid=$('scene').value;$('details').replaceChildren(...(data?[detail(data.base,iid),detail(data.target,iid)]:[]))}
+async function connect(){try{
+  root=$('api').value.trim().replace(/\/$/,'');const u=new URL(root);if(!['http:','https:'].includes(u.protocol))throw Error('HTTP(S) URL 필요');
+  $('status').textContent='연결 중';const d=await get('/api/instances/runs');['a','b'].forEach(id=>$(id).replaceChildren());
+  const rows=d.runs.sort((a,b)=>Number(b.first_response_import)-Number(a.first_response_import));
+  for(const id of ['a','b'])for(const r of rows){const o=add($(id),'option',r.run_id+' · '+(r.scope||'과거 Run'));o.value=r.run_id}
+  if(rows.length>1)$('b').selectedIndex=1;$('status').textContent='연결 · '+rows.length+' Run';$('gate').textContent='두 Run을 선택하고 비교를 누르세요.'
+}catch(e){$('status').textContent='연결 실패';$('gate').textContent=e.message}}
+async function compare(){try{
+  $('gate').textContent='비교 중';$('summary').replaceChildren();$('details').replaceChildren();const a=$('a').value,b=$('b').value;if(!a||!b)throw Error('Run 두 개가 필요합니다');
+  data=await get('/api/instances/compare?base='+encodeURIComponent(a)+'&target='+encodeURIComponent(b));
+  $('gate').replaceChildren();add($('gate'),'h2',data.comparable?'동일 독립 Test 비교 · 점수 차이 '+num(data.score_delta):'공식 비교 불가 / 진단 결과');
+  if(!data.comparable)add($('gate'),'p',data.reasons.join(' · ')).className='warn';
+  $('summary').replaceChildren(summary(data.base),summary(data.target));$('scene').replaceChildren();
+  [...new Set([...data.base.items,...data.target.items].map(i=>i.item_id))].forEach(i=>{const o=add($('scene'),'option',i);o.value=i});pick()
+}catch(e){$('gate').textContent=e.message}}
+$('connect').onclick=connect;$('compare').onclick=compare;$('scene').onchange=pick;connect();
+</script>
+</html>

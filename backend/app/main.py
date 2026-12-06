@@ -44,8 +44,10 @@ app = FastAPI(title="Road VLM Benchmark Report API", version=API_VERSION)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"], allow_headers=["*"])
 
 from backend.app.track2_api import router as track2_router  # noqa: E402
+from backend.app.instance_api import router as instance_router  # noqa: E402
 
 app.include_router(track2_router)
+app.include_router(instance_router)
 
 
 # ----------------------------------------------------------------------------- auth

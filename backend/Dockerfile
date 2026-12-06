@@ -10,6 +10,10 @@ COPY backend/requirements.txt backend/requirements-dev.txt backend/
 RUN pip install --no-cache-dir -r backend/requirements-dev.txt
 
 COPY backend/ backend/
+# CPU integration tests import lightweight model utilities and private review templates.
+# No checkpoints or original AI Hub images are included.
+COPY ai_model/track1/*.py ai_model/track1/
+COPY data_v11/instance_review_template.html data_v11/track2_review_template.html data_v11/
 # No .git inside the image: the scorer commit is passed in at build time.
 ARG SCORER_COMMIT=unknown
 ENV SCORER_COMMIT=${SCORER_COMMIT}
