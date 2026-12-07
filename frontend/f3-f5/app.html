@@ -145,6 +145,7 @@ details.more ul{margin:0;padding-left:18px;color:var(--muted)}
 .why{font-size:12px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
 .why.open{display:block}
 /* T2 Track 2 영상 */
+.toinst{color:#c9d3ea;font-size:12.5px;text-decoration:none;border:1px solid #4a5a82;border-radius:7px;padding:4px 9px;white-space:nowrap}.toinst:hover{color:#fff;border-color:#c9d3ea}
 .stepsep{width:1px;height:18px;background:#4a5a82;margin:0 6px}
 .t2stage{background:#1d2333}
 .t2stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;background:#1d2333}
@@ -179,7 +180,7 @@ details.more ul{margin:0;padding-left:18px;color:var(--muted)}
 <header class="top">
   <span class="logo">R</span><b>생활도로 VLM</b>
   <nav class="steps" id="steps"></nav>
-  <a href="instances.html" style="color:#fff;font-size:12px">개별 관계 평가 ↗</a>
+  <a class="toinst" href="instances.html">개별 관계 평가 ↗</a>
   <span class="sp"></span>
   <span class="conn" id="conn"></span>
   <details class="help"><summary>범례 ?</summary><div class="pop" id="legend"></div></details>
@@ -222,7 +223,7 @@ function reasonKo(t){if(!t)return '';const s=String(t);let m;
     /* Track 2 (backend/scorer/track2.py) */
     'reference_missing':'정답 없음','negative_not_in_target_denominator':'Negative (선택·위치 분모 아님)','event_time_missing':'충돌 시점 미확정','decision_time_not_before_event':'판단 시점이 충돌 이후',
     'not_single_target':'대상이 1명이 아님','target_not_visible_at_t':'판단 시점에 대상 안 보임','target_box_missing':'정답 Box 없음',
-    'non_first_response_policy':'첫 응답 검증 미충족','run does not preserve first responses':'첫 응답 기준 미충족 · 공식 채점 제외',
+    'non_first_response_policy':'첫 응답 검증 미충족','run does not preserve first responses':'첫 응답 기준 미충족 · 공식 채점 제외','no box output':'Box 출력 없음','no selection output':'대상 선택 출력 없음','bbox_xyxy must be four finite numbers':'Box 좌표 형식 오류','target_id must be an integer':'대상 번호 형식 오류','no_event_in_clip':'사고 없음 (Negative)','frame image not prepared (run tools.track2_data build --frames)':'판단 시점 프레임 미준비 (서버에서 프레임 생성 필요)','run does not preserve first responses':'첫 응답 기준 미충족 · 공식 채점 제외',
     'no Reviewed Positive item with a single visible target':'검수된 Positive 문항 없음 (충돌 시점 검수 전)','fewer than two Source Groups (clips): interval is N/A':'N/A · 영상(Source Group) 2개 미만',
     'outputs have no event_prediction field and no observed Negatives yet':'출력에 사고 여부 없음 · 관측 끝난 Negative 없음','needs event + target predictions at consecutive decision times (0.5 s apart)':'0.5초 간격 연속 판단 시점의 사고·대상 예측 필요'};
   if(K[s])return K[s];if(s.startsWith('statement_review_missing'))return '사람 진술 검수 입력 없음 (자동 판정 안 함)';if(s.startsWith('reference_not_reviewed'))return '정답 검수 전'+(s.includes('Draft')?' (Draft)':'');if(/^no eligible item with tau in /.test(s))return '이 구간 채점 대상 없음';return s;}
@@ -717,7 +718,7 @@ const t2merge=(rows,inputs,dets={})=>{const inp=Object.fromEntries((inputs||[]).
 
 async function t2Load(){t2stop();t2.state='loading';t2.err='';render();
   if(API_MODE&&api.base){try{const d=await getJSON(T2API.runs);t2.runs=d.runs||[];if(!t2.runs.length)throw new Error('Track 2 Run 없음');t2.src='api';
-      await t2LoadRun(t2.runs.some(r=>r.run_id===t2.run)?t2.run:t2.runs[0].run_id);return;}catch(e){t2.err=String(e.message||e);}}
+      await t2LoadRun(t2.runs.some(r=>r.run_id===t2.run)?t2.run:(t2.runs.find(r=>r.response_policy==='first_response'||r.official)||t2.runs.find(r=>/^final_/.test(r.run_id))||t2.runs[0]).run_id);return;}catch(e){t2.err=String(e.message||e);}}
   else t2.err=API_MODE?'API 주소 없음':'파일 모드';
   t2.state='empty';render();}
 async function t2LoadRun(run){t2stop();t2.run=run;t2.state='loading';render();

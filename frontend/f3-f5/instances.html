@@ -2,90 +2,187 @@
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>생활도로 VLM · 개별 관계 평가</title>
 <style>
-:root{font:15px/1.55 system-ui;color:#202e44;background:#f3f5f9}
-*{box-sizing:border-box}body{max-width:1320px;margin:auto;padding:18px}header,section,article{border:1px solid #dce3ec;background:white;border-radius:12px;padding:16px;margin:12px 0}
-h1,h2,h3{line-height:1.3;margin:.35em 0}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}label{display:flex;align-items:center;gap:7px}
-input,select,button{font:inherit;padding:7px;border:1px solid #bdcad9;border-radius:6px}button{background:#1e467e;color:white;cursor:pointer}select,input{max-width:100%;min-width:120px}
-.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}.num{font-size:28px;color:#194b84;font-weight:700}
-.info{color:#51627b}.warn{color:#93550f;background:#fff5db;padding:9px;border-radius:6px}.status{padding:5px 8px;background:#e9eff8;border-radius:5px}
-table{border-collapse:collapse;width:100%;font-size:13px}th,td{border-bottom:1px solid #dce3ec;padding:7px;text-align:left;overflow-wrap:anywhere}th{background:#edf2f7}
-.scroll{overflow:auto}.photo{position:relative;background:#f1f4fa}.photo img{display:block;width:100%;height:auto}.photo svg{position:absolute;inset:0;width:100%;height:100%}
-.TP{color:#168052}.FN{color:#bd2839}.FP{color:#b35c05}.dot{display:inline-block;width:11px;height:11px;border:2px solid currentColor;margin-right:5px}
-a{color:#1c56a0}.item{margin-top:8px}small{color:#54667e}
+:root{--bg:#f3f4f7;--panel:#fff;--soft:#f7f8fa;--fg:#161d33;--muted:#6c7488;--line:#e3e6ed;--line2:#cfd4de;--navy:#1b2742;--yellow:#ffdf3d;
+ --tp:#1f7a46;--tp-s:#e3f3e9;--fn:#c62f2f;--fn-s:#fbe6e4;--fp:#d97706;--fp-s:#fdf0dc;--d:#2563eb;--warn:#8a5f00;--warn-s:#fbf0d2;--hl:#ffc400;
+ --font:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 var(--font)}
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 24px;flex-wrap:wrap}
+.logo{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--yellow);color:var(--navy);font-weight:700}
+.top a{color:#c9d3ea;font-size:12.5px;text-decoration:none;border:1px solid #4a5a82;border-radius:7px;padding:4px 9px}.top a:hover{color:#fff}
+.tab{background:var(--yellow);color:var(--navy);border-radius:7px;padding:4px 10px;font-size:12.5px;font-weight:600}
+.sp{flex:1}.conn{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.conn input,.conn select{background:#26345a;border:1px solid #4a5a82;color:#fff;border-radius:7px;padding:4px 8px;font-size:12.5px;max-width:260px}
+.conn input{width:180px;font-family:var(--mono);font-size:11.5px}.dot{width:8px;height:8px;border-radius:50%;background:#7a849c}.dot.ok{background:#3ddc84}.dot.bad{background:#ff5d5d}
+.conn button,.btn{background:var(--yellow);color:var(--navy);border:0;border-radius:7px;padding:5px 12px;font-weight:600;cursor:pointer;font-size:12.5px}
+.conn .vs{color:#8f9bb8;font-size:12px}
+main{max-width:1320px;margin:0 auto;padding:20px 24px 60px;display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}h2 small{font-weight:400;color:var(--muted);font-size:12px}
+.muted{color:var(--muted)}.small{font-size:12px}.mono{font-family:var(--mono);font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:500;white-space:nowrap}
+.pill.ok{background:var(--tp-s);color:var(--tp)}.pill.bad{background:var(--fn-s);color:var(--fn)}.pill.warn{background:var(--warn-s);color:var(--warn)}.pill.na{border:1px dashed var(--line2);color:var(--muted)}
+.banner{border-left:4px solid var(--line2)}.banner.ok{border-left-color:var(--tp)}.banner.warn{border-left-color:#e0a800;background:#fffaf0}
+.banner b{font-size:15px}.banner ul{margin:6px 0 0;padding-left:18px;color:var(--warn);font-size:13px}
+.scores{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
+.score .id{font-family:var(--mono);font-size:12px;color:var(--muted)}.score .model{font-weight:700;font-size:15px}
+.score .big{font-size:38px;font-weight:700;line-height:1.1;margin:8px 0 2px}.score .big.na{color:var(--muted);font-size:30px}
+.kv{display:flex;gap:16px;flex-wrap:wrap;margin-top:8px;font-size:12.5px}.kv b{font-size:15px;display:block}
+.delta{display:grid;place-items:center;align-content:center;gap:2px;min-width:110px;text-align:center}.delta b{font-size:24px}.delta.up b{color:var(--tp)}.delta.down b{color:var(--fn)}
+.tag{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}.tag.TP{background:var(--tp)}.tag.FN{background:var(--fn)}.tag.FP{background:var(--fp)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);align-items:center}
+.rel{display:grid;grid-template-columns:110px 1fr 1fr;gap:6px 18px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.rel:first-of-type{border-top:0}.rel .name b{display:block}.rel .name span{font-size:12px;color:var(--muted)}
+.colhead{display:grid;grid-template-columns:110px 1fr 1fr;gap:18px;font-size:12px;color:var(--muted);padding-bottom:4px}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.bar i{display:grid;place-items:center;color:#fff;font-size:11.5px;font-style:normal;font-weight:600;min-width:0}
+.bar .TP{background:var(--tp)}.bar .FN{background:var(--fn)}.bar .FP{background:var(--fp)}
+.meta{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-top:3px;flex-wrap:wrap}.meta b{color:var(--fg)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}.seg button{border:0;background:var(--panel);padding:4px 12px;font:inherit;font-size:12.5px;cursor:pointer}.seg button.on{background:var(--navy);color:#fff}
+.grp{display:grid;grid-template-columns:150px 1fr 1fr;gap:6px 18px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}
+.rbar{position:relative;height:16px;background:var(--fn-s);border-radius:4px;border:1px solid var(--line)}.rbar i{position:absolute;inset:0 auto 0 0;background:var(--tp);border-radius:3px}
+.rbar span{position:absolute;right:6px;top:-1px;font-size:11px;font-weight:600}.rv{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center;font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line2);background:var(--panel);border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit;font-size:12.5px;display:flex;gap:6px;align-items:center}
+.chip.on{border-color:var(--navy);box-shadow:0 0 0 2px var(--navy) inset}.chip .m{font-size:11px;padding:0 5px;border-radius:4px}.m.pass{background:var(--tp-s);color:var(--tp)}.m.fail{background:var(--fn-s);color:var(--fn)}.m.na{background:var(--soft);color:var(--muted)}
+.relf{display:flex;gap:6px}.relf button{border:1px solid var(--line2);background:var(--panel);border-radius:7px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer}.relf button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.scenes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.photo{position:relative;background:#11182b;border-radius:10px;overflow:hidden;aspect-ratio:16/9}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+.photo svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.photo .fail{position:absolute;inset:0;display:grid;place-items:center;color:#c9d3ea;font-size:13px;text-align:center;padding:20px}
+.box{position:absolute;border:2px solid;border-radius:2px;cursor:pointer;transition:box-shadow .15s}
+.box.ref{border-style:solid}.box.pred{border-style:dashed}.box.TP{border-color:var(--tp);background:#1f7a4618}.box.FN{border-color:var(--fn);background:#c62f2f22}.box.FP{border-color:var(--fp);background:#d9770622}
+.box.on{box-shadow:0 0 0 3px var(--hl),0 0 18px var(--hl);z-index:5}.box .lb{position:absolute;left:-2px;bottom:100%;color:#fff;font-size:10.5px;font-weight:600;padding:0 5px;border-radius:3px 3px 3px 0;white-space:nowrap}
+.box.TP .lb{background:var(--tp)}.box.FN .lb{background:var(--fn)}.box.FP .lb{background:var(--fp)}.box.low .lb{bottom:auto;top:100%;border-radius:0 3px 3px 3px}
+.dim .box:not(.on){opacity:.35}
+.sh{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;gap:8px;flex-wrap:wrap}.sh b{font-size:14px}
+.ilist{margin-top:10px;display:grid;gap:4px}.irow{display:grid;grid-template-columns:34px 62px 1fr auto;gap:8px;align-items:center;padding:5px 8px;border-radius:7px;border:1px solid var(--line);cursor:pointer;font-size:12.5px}
+.irow:hover{background:var(--soft)}.irow.on{background:#fff7d6;border-color:var(--hl)}.irow .s{font-weight:600}.irow .s.TP{color:var(--tp)}.irow .s.FN{color:var(--fn)}.irow .s.FP{color:var(--fp)}
+.irow .ids{font-family:var(--mono);font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.relstate{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.rs{border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-size:12px}.rs.bad{border-color:#f0b6b0;background:var(--fn-s)}
+.empty{color:var(--muted);font-size:13px;padding:6px 0}
+@media (max-width:900px){.scores,.scenes{grid-template-columns:1fr}.delta{min-width:0}.rel,.colhead{grid-template-columns:70px 1fr 1fr;gap:8px}.grp{grid-template-columns:90px 1fr 1fr;gap:8px}.top{padding:10px 12px}main{padding:14px 12px}}
 </style>
-<header>
-<a href="app.html">← 기존 평가 플랫폼 (Track 1/2)</a>
-<h1>개별 공간 관계 평가 · 모델 비교</h1>
-<p>동일한 독립 Test에서 정답 관계를 얼마나 찾아냈는지 비교합니다. 점수는 이미지상 근접도와 누락을 반영하며 실제 거리나 사고 확률은 아닙니다.</p>
-<div class="row"><label>API <input id="api" value="http://127.0.0.1:8888" size="33"></label><button id="connect">연결</button><span id="status" class="status">연결 전</span></div>
-<div class="row"><label>모델/Run A <select id="a"></select></label><label>모델/Run B <select id="b"></select></label><button id="compare">비교</button></div>
+<header class="top">
+  <span class="logo">R</span><b>생활도로 VLM</b>
+  <a href="app.html">← F1~F5 · T2</a><span class="tab">개별 관계 평가</span>
+  <span class="sp"></span>
+  <span class="conn"><span class="dot" id="dot"></span><input id="api" value="http://127.0.0.1:8890" aria-label="API 주소" spellcheck="false"><button id="connect">연결</button>
+  <select id="a" aria-label="Run A"></select><span class="vs">vs</span><select id="b" aria-label="Run B"></select><button id="compare">비교</button></span>
 </header>
-<section id="gate"><p>새 Run을 등록하고 API를 연결하세요. 과거 상태 판정만 검수된 실험은 이 평가에서 N/A입니다.</p></section>
-<main id="summary" class="panel"></main>
-<section><h2>장면별 정답 근거 및 모델 오류</h2><p class="info"><span class="TP"><span class="dot"></span>검출</span> · <span class="FN"><span class="dot"></span>누락</span> · <span class="FP"><span class="dot"></span>오검출</span> · 파란색: 진행 영역 D. 정답의 검수 Polygon 또는 Box 및 모델 Box를 구분하여 표시합니다.</p>
-<label>장면 <select id="scene"></select></label><div id="details" class="panel"></div></section>
+<main>
+  <section class="card banner" id="gate"><b>API 연결 전</b><div class="small muted">새 Run을 등록한 API에 연결하세요. 상태 판정만 검수된 과거 Run은 이 평가에서 N/A로 나와요.</div></section>
+  <section class="scores" id="scores" hidden></section>
+  <section class="card" id="relcard" hidden></section>
+  <section class="card" id="slicecard" hidden></section>
+  <section class="card" id="scenecard" hidden></section>
+</main>
 <script>
-const $=x=>document.querySelector('#'+x), el=(tag,t)=>{const e=document.createElement(tag);if(t!=null)e.textContent=t;return e}, add=(p,t,v)=>{const e=el(t,v);p.append(e);return e};
-const pct=v=>v==null?'N/A':(v*100).toFixed(1)+'%', num=v=>v==null?'N/A':v.toFixed(1);
-const state=s=>({P:'있음',A:'없음',U:'불확실'}[s]||'N/A');
-let root='',data=null;
-const urlParams=new URLSearchParams(location.search);if(urlParams.get('api'))$('api').value=urlParams.get('api');
-async function get(path){const r=await fetch(root+path);if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
-function table(p,headers,rows){const div=add(p,'div');div.className='scroll';const t=add(div,'table'),head=add(t,'tr');headers.forEach(x=>add(head,'th',x));rows.forEach(r=>{const row=add(t,'tr');r.forEach(x=>add(row,'td',String(x??'N/A')))})}
-function summary(x){
-  const p=el('article');add(p,'h2',x.model?.model_id||x.label||x.run_id);add(p,'small',x.run_id+' · '+(x.scope||'미확정 범위'));
-  const n=add(p,'div',num(x.summary?.composite_score));n.className='num';add(p,'span','종합 점수 / 100 (개별 관계 v1.2)');
-  if(!x.summary){add(p,'p',x.reason||'N/A').className='warn';return p}
-  const s=x.summary;add(p,'p',`상태 정확도 ${pct(s.state_accuracy)} (${s.state_correct}/${s.state_n}) · Strict Pass ${s.strict_pass_n}/${s.strict_eligible_n} · 요청 ${s.n_requests}건`);
-  if(s.composite_blockers.length)add(p,'p','종합 점수 제외: '+s.composite_blockers.join(', ')).className='warn';
-  table(p,['관계','정답','검출','누락','오검출','Recall','가중 F2'],Object.entries(s.relations).map(([k,r])=>[k,r.n_gt,r.tp,r.fn,r.fp,pct(r.recall),pct(r.weighted_f2)]));
-  for(const [key,label] of [['by_category','객체 유형별'],['by_proximity','근접도별'],['by_size','크기별']]){
-    add(p,'h3',label+' 정답 검출률');const rows=Object.entries(s.relations).flatMap(([k,r])=>Object.entries(r[key]).map(([g,v])=>[k,g,v.n_gt,v.tp,v.fn,pct(v.recall)]));
-    if(rows.length)table(p,['관계','분류','정답','검출','누락','Recall'],rows);else add(p,'p','검수된 양성 근거 없음');
-  }return p;
-}
-function overlay(svg,geom,color,label,polygon){
-  if(!geom)return;const p=polygon&&geom.polygon_xy_norm;
-  let shape=document.createElementNS('http://www.w3.org/2000/svg',p?'polygon':'rect');
-  let x,y;
-  if(p){shape.setAttribute('points',p.map(q=>q.map(v=>v*1000).join(',')).join(' '));[x,y]=p[0].map(v=>v*1000)}
-  else{const b=geom.bbox_xyxy_norm;if(!b)return;[x,y]=[b[0]*1000,b[1]*1000];shape.setAttribute('x',x);shape.setAttribute('y',y);shape.setAttribute('width',(b[2]-b[0])*1000);shape.setAttribute('height',(b[3]-b[1])*1000)}
-  shape.setAttribute('fill',color+'22');shape.setAttribute('stroke',color);shape.setAttribute('stroke-width','2');shape.setAttribute('vector-effect','non-scaling-stroke');if(!polygon)shape.setAttribute('stroke-dasharray','6 4');svg.append(shape);
-  const text=document.createElementNS('http://www.w3.org/2000/svg','text');text.setAttribute('x',x);text.setAttribute('y',Math.max(22,y));text.setAttribute('fill',color);text.setAttribute('font-size','23');text.textContent=label;svg.append(text)
-}
-function detail(run,iid){
-  const p=el('article');add(p,'h3',run.model?.model_id||run.run_id);const item=run.items.find(i=>i.item_id===iid);
-  if(!item){add(p,'p',run.reason||'해당 Run에 문항 없음');return p}
-  add(p,'p',`Strict Pass: ${item.strict_pass==null?'N/A':item.strict_pass?'Pass':'Fail'} · 출력: ${item.prediction_status} · ${item.annotation_status}`);
-  const photo=add(p,'div');photo.className='photo';const img=add(photo,'img');img.alt='실제 평가 사진';img.src=root+item.image_url;
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 1000 1000');svg.setAttribute('preserveAspectRatio','none');photo.append(svg);
-  img.onerror=()=>{img.hidden=true;svg.hidden=true;add(photo,'p','원본 사진을 불러올 수 없습니다. IMAGE_ROOT 확인.').className='warn'};
-  if(item.driving_area)overlay(svg,{polygon_xy_norm:item.driving_area},'#2586d9','D',true);
-  const colors={TP:'#168052',FN:'#bd2839',FP:'#b35c05'}, rows=[];
-  for(const [rel,r] of Object.entries(item.relations)){
-    rows.push([rel,state(r.state_expected),state(r.state_predicted),r.status==='computed'?`${r.tp}/${r.n_gt}`:'N/A',r.fn,r.fp,r.reason||'']);
-    r.instances.forEach((v,i)=>{if(v.reference)overlay(svg,v.reference,colors[v.status],rel+' '+v.status+' GT '+(i+1),true);if(v.prediction)overlay(svg,v.prediction,colors[v.status],rel+' '+v.status+' Pred '+(i+1),false)})
-  }
-  table(p,['관계','GT','예측','검출/정답','누락','오검출','사유'],rows);
-  table(p,['관계','판정','정답 ID','예측 ID','IoU','유형','근접도','가중치'],Object.entries(item.relations).flatMap(([rel,r])=>r.instances.map(v=>[rel,v.status,v.reference?.id,v.prediction?.id,v.iou?.toFixed(3),v.category,v.proximity,v.weight])));
-  return p;
-}
-function pick(){const iid=$('scene').value;$('details').replaceChildren(...(data?[detail(data.base,iid),detail(data.target,iid)]:[]))}
-async function connect(){try{
-  root=$('api').value.trim().replace(/\/$/,'');const u=new URL(root);if(!['http:','https:'].includes(u.protocol))throw Error('HTTP(S) URL 필요');
-  $('status').textContent='연결 중';const d=await get('/api/instances/runs');['a','b'].forEach(id=>$(id).replaceChildren());
-  const rows=d.runs.sort((a,b)=>Number(b.first_response_import)-Number(a.first_response_import));
-  for(const id of ['a','b'])for(const r of rows){const o=add($(id),'option',r.run_id+' · '+(r.scope||'과거 Run'));o.value=r.run_id}
-  if(rows.length>1)$('b').selectedIndex=1;$('status').textContent='연결 · '+rows.length+' Run';$('gate').textContent='두 Run을 선택하고 비교를 누르세요.'
-}catch(e){$('status').textContent='연결 실패';$('gate').textContent=e.message}}
-async function compare(){try{
-  $('gate').textContent='비교 중';$('summary').replaceChildren();$('details').replaceChildren();const a=$('a').value,b=$('b').value;if(!a||!b)throw Error('Run 두 개가 필요합니다');
+const $=x=>document.getElementById(x),h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct0=v=>v==null?'N/A':Math.round(v*100)+'%',pct=v=>v==null?'N/A':(v*100).toFixed(1)+'%',num=v=>v==null?'N/A':v.toFixed(1);
+const REL={R1:'점유',R2:'연결',R3:'가림'},ST={TP:'검출',FN:'누락',FP:'오검출'},STATE={P:'있음',A:'없음',U:'불확실'};
+const CAT={pedestrian:'보행자',vehicle:'차량',connection:'연결부',other:'기타',unknown:'불명확'};
+const PROX={near:'가까움 (y≥0.75)',mid:'중간 (0.5~0.75)',far:'멂 (y<0.5)',unknown:'접지 불명'},PROX_S={near:'가까움',mid:'중간',far:'멂',unknown:'접지 불명'};
+const SIZE={small:'작음 (<1%)',medium:'중간 (1~5%)',large:'큼 (≥5%)',unknown:'크기 불명'};
+const PSTAT={valid:'형식 정상',invalid:'형식 오류',format_error:'형식 오류',missing:'응답 없음',timeout:'시간 초과',error:'실행 오류'};
+const RS={'new imported first-response real v1.1 run required':'새 독립 Test 첫 응답 Run이 아님 (과거 Run)','scope missing':'Dev/Test 범위 정보 없음',
+ 'select two different runs':'서로 다른 Run 두 개를 골라주세요','both runs require the same completed frozen Test scope':'두 Run 모두 같은 고정 Test로 채점이 끝나야 해요',
+ 'manifest, reference freeze, prompt, decoding or quantization differs':'입력 목록·정답 고정본·프롬프트·디코딩·양자화 중 다른 게 있어요',
+ 'same model checkpoint; not a between-model comparison':'같은 모델 체크포인트라 모델 간 비교가 아니에요',
+ incomplete_core_state_review:'핵심 상태 검수 미완료',incomplete_instance_review:'개별 근거 검수 미완료',all_core_relations_need_positive_support:'정답 근거가 0개인 관계가 있음',
+ instance_not_reviewed:'개별 근거 미검수',indeterminate_reference:'정답이 U라 개별 평가 제외'};
+const rs=s=>{s=String(s??'');if(RS[s])return RS[s];if(s.startsWith('freeze/manifest verification failed'))return '입력 목록·정답 고정본 검증 실패';if(s.startsWith('HTTP 404'))return '이 API에 개별 관계 평가가 없어요 (서버 버전 확인)';return s};
+let root='',data=null,slice='category',relOn={R1:true,R2:true,R3:true},sceneId=null,sel=null;
+const qs=new URLSearchParams(location.search);if(qs.get('api'))$('api').value=qs.get('api');
+async function get(p){const r=await fetch(root+p,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+const nameOf=x=>x?.model?.model_id||x?.label||x?.run_id;
+function gate(cls,title,lines,sub){const g=$('gate');g.className='card banner '+(cls||'');g.innerHTML=`<b>${esc(title)}</b>${sub?`<div class="small muted">${sub}</div>`:''}${lines?.length?'<ul>'+lines.map(l=>`<li>${esc(rs(l))}</li>`).join('')+'</ul>':''}`}
+function scoreCard(x,tag){const s=x.summary,c=h('div','card score');
+  c.innerHTML=`<div class="sh"><span class="pill ${tag==='A'?'na':'na'}">Run ${tag}</span><span class="pill ${x.scope==='test'?'ok':'warn'}">${x.scope==='test'?'독립 Test':x.scope==='dev'?'Dev 진단':'범위 없음'}</span></div>
+  <div class="model">${esc(nameOf(x))}</div><div class="id">${esc(x.run_id)}</div>
+  <div class="big ${s?.composite_score==null?'na':''}">${num(s?.composite_score)}<span class="small muted" style="font-weight:400"> / 100 종합</span></div>`;
+  if(!s){c.append(h('div','pill warn',esc(rs(x.reason)||'N/A')));return c}
+  c.append(h('div','kv',`<span>상태 정확도<b>${pct(s.state_accuracy)}</b><span class="muted">${s.state_correct}/${s.state_n}</span></span><span>가중 F2 평균<b>${pct(s.weighted_macro_f2)}</b></span><span>Strict Pass<b>${s.strict_pass_n}/${s.strict_eligible_n}</b></span><span>요청<b>${s.n_requests}</b></span>`));
+  if(s.composite_blockers?.length)c.append(h('div','small','<span class="pill warn">종합 점수 미산출</span> '+s.composite_blockers.map(b=>esc(rs(b))).join(' · ')));
+  return c}
+function bar(r){if(!r||(r.n_gt+r.fp)===0)return `<div class="bar"></div><div class="meta">정답 근거 없음 · N/A</div>`;
+  const t=r.tp+r.fn+r.fp,w=v=>(v/t*100)+'%';
+  return `<div class="bar">${['TP','FN','FP'].map(k=>{const v=r[k.toLowerCase()];return v?`<i class="${k}" style="width:${w(v)}" title="${ST[k]} ${v}">${v}</i>`:''}).join('')}</div>
+  <div class="meta"><span>정답 <b>${r.n_gt}</b></span><span>Recall <b>${pct(r.recall)}</b></span><span>Precision <b>${pct(r.precision)}</b></span><span>가중 F2 <b>${pct(r.weighted_f2)}</b></span>${r.n_excluded_scenes?`<span>제외 장면 ${r.n_excluded_scenes}</span>`:''}</div>`}
+function relCard(){const a=data.base.summary,b=data.target.summary,c=$('relcard');
+  c.innerHTML=`<h2>관계별 검출·누락·오검출 <small>Box IoU ≥ 0.5 일대일 매칭</small><span class="sp"></span></h2>
+  <div class="legend" style="margin-bottom:8px"><span><i class="tag TP"></i>검출 TP</span><span><i class="tag FN"></i>누락 FN</span><span><i class="tag FP"></i>오검출 FP</span><span>막대 = 정답 + 오검출 개수</span></div>
+  <div class="colhead"><span></span><span>A · ${esc(nameOf(data.base))}</span><span>B · ${esc(nameOf(data.target))}</span></div>`;
+  for(const k of ['R1','R2','R3'])c.append(h('div','rel',`<div class="name"><b>${k} ${REL[k]}</b><span>상태 정확도<br>A ${pct0(a?.relations[k]?.state_accuracy)} · B ${pct0(b?.relations[k]?.state_accuracy)}</span></div><div>${a?bar(a.relations[k]):'<span class="pill na">N/A</span>'}</div><div>${b?bar(b.relations[k]):'<span class="pill na">N/A</span>'}</div>`));
+  c.hidden=false}
+function sliceCard(){const a=data.base.summary,b=data.target.summary,c=$('slicecard'),L={category:CAT,proximity:PROX,size:SIZE}[slice];
+  c.innerHTML=`<h2>어떤 정답을 놓쳤나 <small>정답 근거 기준 Recall · 오검출 제외</small></h2>
+  <div class="sh"><div class="seg">${[['category','객체 유형'],['proximity','근접도'],['size','크기']].map(([k,t])=>`<button data-s="${k}" class="${k===slice?'on':''}">${t}</button>`).join('')}</div>
+  <span class="small muted">${slice==='proximity'?'이미지상 접지 y 기준 · 실제 거리 아님 · 가중치 2.0/1.5/1.0':slice==='category'?'R3는 가림을 만든 객체 유형':'정규화 Box 면적 비율'}</span></div>
+  <div class="colhead" style="grid-template-columns:150px 1fr 1fr"><span></span><span>A</span><span>B</span></div>`;
+  c.querySelectorAll('.seg button').forEach(x=>x.onclick=()=>{slice=x.dataset.s;sliceCard()});
+  let any=false;
+  for(const k of ['R1','R2','R3']){const ga=a?.relations[k]?.['by_'+slice]||{},gb=b?.relations[k]?.['by_'+slice]||{};
+    const names=[...new Set([...Object.keys(ga),...Object.keys(gb)])];if(!names.length)continue;any=true;
+    for(const n of names){const cell=v=>v?`<div class="rv"><div class="rbar"><i style="width:${(v.recall??0)*100}%"></i></div><span>${pct(v.recall)} <span class="muted">${v.tp}/${v.n_gt}</span></span></div>`:'<span class="muted small">해당 정답 없음</span>';
+      c.append(h('div','grp',`<div><span class="pill na">${k}</span> ${esc(L[n]||n)}</div>${cell(ga[n])}${cell(gb[n])}`))}}
+  if(!any)c.append(h('div','empty','검수된 정답 근거가 없어요.'));c.hidden=false}
+function sceneMark(run,iid){const it=run.items?.find(i=>i.item_id===iid);if(!it||it.strict_pass==null)return '<span class="m na">N/A</span>';return it.strict_pass?'<span class="m pass">Pass</span>':'<span class="m fail">Fail</span>'}
+function errCount(run,iid){const it=run.items?.find(i=>i.item_id===iid);if(!it)return 0;return Object.values(it.relations).reduce((s,r)=>s+(r.fn||0)+(r.fp||0),0)}
+function sceneCard(){const c=$('scenecard'),ids=[...new Set([...(data.base.items||[]),...(data.target.items||[])].map(i=>i.item_id))];
+  if(!ids.length){c.innerHTML='<h2>장면별 오류</h2><div class="empty">채점된 장면이 없어요.</div>';c.hidden=false;return}
+  if(!ids.includes(sceneId)){sceneId=[...ids].sort((x,y)=>(errCount(data.base,y)+errCount(data.target,y))-(errCount(data.base,x)+errCount(data.target,x)))[0]}
+  c.innerHTML=`<h2>장면별 오류 <small>장면 칩: A / B Strict 결과 · 누락·오검출 많은 순</small></h2>
+  <div class="chips" id="schips"></div>
+  <div class="sh" style="margin-top:12px"><div class="legend"><span><i class="tag" style="background:var(--d)"></i>진행 공간 D</span><span><i class="tag TP"></i>검출</span><span><i class="tag FN"></i>누락</span><span><i class="tag FP"></i>오검출</span><span>실선 = 검수 정답 · 점선 = 모델 Box</span></div>
+  <div class="relf">${['R1','R2','R3'].map(k=>`<button data-r="${k}" class="${relOn[k]?'on':''}">${k} ${REL[k]}</button>`).join('')}</div></div>
+  <div class="scenes" id="sgrid"></div><div class="small muted" style="margin-top:8px">Box를 누르거나 아래 줄을 누르면 양쪽 모델에서 같은 정답이 강조돼요. 채점은 Box IoU이며 Polygon IoU가 아니에요.</div>`;
+  const sc=$('schips');[...ids].sort((x,y)=>(errCount(data.base,y)+errCount(data.target,y))-(errCount(data.base,x)+errCount(data.target,x))).forEach(i=>{const b=h('button','chip'+(i===sceneId?' on':''),`<span class="mono">${esc(i)}</span>${sceneMark(data.base,i)}${sceneMark(data.target,i)}`);b.onclick=()=>{sceneId=i;sel=null;sceneCard()};sc.append(b)});
+  c.querySelectorAll('.relf button').forEach(x=>x.onclick=()=>{relOn[x.dataset.r]=!relOn[x.dataset.r];sceneCard()});
+  $('sgrid').append(scenePanel(data.base,'A'),scenePanel(data.target,'B'));applySel();c.hidden=false}
+function boxEl(g,st,kind,label,key,low){const b=g?.bbox_xyxy_norm;if(!b)return null;const e=h('div',`box ${kind} ${st}${low?' low':''}`);
+  Object.assign(e.style,{left:b[0]*100+'%',top:b[1]*100+'%',width:(b[2]-b[0])*100+'%',height:(b[3]-b[1])*100+'%'});e.dataset.k=key;if(label)e.append(h('span','lb',esc(label)));e.onclick=ev=>{ev.stopPropagation();sel=sel===key?null:key;applySel()};return e}
+function scenePanel(run,tag){const p=h('div',''),it=run.items?.find(i=>i.item_id===sceneId);
+  p.append(h('div','sh',`<b>${tag} · ${esc(nameOf(run))}</b>${it?`<span>${it.strict_pass==null?'<span class="pill na">Strict N/A</span>':it.strict_pass?'<span class="pill ok">Strict Pass</span>':'<span class="pill bad">Strict Fail</span>'} <span class="pill ${it.prediction_status==='valid'?'na':'bad'}">${esc(PSTAT[it.prediction_status]||it.prediction_status)}</span></span>`:''}`));
+  if(!it){p.append(h('div','empty',esc(rs(run.reason)||'이 Run에 해당 장면이 없어요.')));return p}
+  const ph=h('div','photo');ph.dataset.run=tag;const img=new Image();img.alt=it.item_id;img.src=root+it.image_url;
+  img.onload=()=>{if(img.naturalWidth&&img.naturalHeight)ph.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight};
+  img.onerror=()=>{img.remove();ph.prepend(h('div','fail',`사진을 불러오지 못했어요<br><span class="mono">${esc(it.item_id)}</span>`))};ph.append(img);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 1 1');svg.setAttribute('preserveAspectRatio','none');
+  const poly=(pts,col,fill,dash)=>{if(!pts?.length)return;const e=document.createElementNS('http://www.w3.org/2000/svg','polygon');e.setAttribute('points',pts.map(q=>q.join(',')).join(' '));e.setAttribute('fill',fill);e.setAttribute('stroke',col);e.setAttribute('stroke-width','2.5');e.setAttribute('vector-effect','non-scaling-stroke');if(dash)e.setAttribute('stroke-dasharray','6 4');svg.append(e)};
+  poly(it.driving_area,'#3b82f6','#3b82f61a');ph.append(svg);
+  const list=h('div','ilist'),states=h('div','relstate');
+  for(const [rel,r] of Object.entries(it.relations)){
+    const bad=r.state_match===false||r.fn||r.fp;states.append(h('span','rs'+(bad?' bad':''),`<b>${rel}</b> ${STATE[r.state_expected]||'–'} → ${STATE[r.state_predicted]||'–'} ${r.status==='computed'?`<span class="muted">· ${r.tp}/${r.n_gt}</span>`:`<span class="muted">· ${esc(rs(r.reason))}</span>`}`));
+    if(!relOn[rel])continue;
+    r.instances.forEach((v,i)=>{const key=v.reference?`${rel}:ref:${v.reference.id}`:`${tag}:${rel}:fp:${i}`,lbl=`${rel} ${ST[v.status]}`;
+      const low=(v.reference||v.prediction)?.bbox_xyxy_norm?.[1]<.06;
+      if(v.reference){if(v.reference.polygon_xy_norm)poly(v.reference.polygon_xy_norm,{TP:'#1f7a46',FN:'#c62f2f'}[v.status],'none');const e=boxEl(v.reference,v.status,'ref',lbl,key,low);if(e)ph.append(e)}
+      if(v.prediction){const e=boxEl(v.prediction,v.status,'pred',v.reference?null:lbl,key,low);if(e)ph.append(e)}
+      const row=h('div','irow',`<span class="mono">${rel}</span><span class="s ${v.status}">${ST[v.status]}</span><span>${esc(CAT[v.category]||v.category)} · ${esc(PROX_S[v.proximity]||v.proximity)}${v.weight&&v.weight!==1?` <span class="muted">×${v.weight}</span>`:''}<div class="ids">정답 ${esc(v.reference?.id??'–')} · 예측 ${esc(v.prediction?.id??'–')}</div></span><span class="mono">${v.iou!=null?'IoU '+v.iou.toFixed(2):''}</span>`);
+      row.dataset.k=key;row.onclick=()=>{sel=sel===key?null:key;applySel()};list.append(row)})}
+  ph.onclick=()=>{sel=null;applySel()};
+  p.append(ph,states);if(!list.children.length)list.append(h('div','empty','표시할 근거가 없어요 (정답 근거 0개 또는 미검수).'));p.append(list);return p}
+function applySel(){document.querySelectorAll('.photo').forEach(ph=>ph.classList.toggle('dim',!!sel&&!!ph.querySelector(`[data-k="${CSS.escape(sel)}"]`)));
+  document.querySelectorAll('[data-k]').forEach(e=>e.classList.toggle('on',e.dataset.k===sel))}
+async function connect(){try{root=$('api').value.trim().replace(/\/$/,'');const u=new URL(root);if(!['http:','https:'].includes(u.protocol))throw Error('http(s) 주소가 필요해요');
+  $('dot').className='dot';gate('','연결 중…');const d=await get('/api/instances/runs');
+  const rows=d.runs.sort((a,b)=>Number(b.first_response_import)-Number(a.first_response_import)||(b.scope==='test')-(a.scope==='test'));
+  for(const id of ['a','b']){$(id).replaceChildren();for(const r of rows){const o=h('option','',esc(r.run_id+(r.scope?' · '+r.scope:' · 과거 Run')));o.value=r.run_id;$(id).append(o)}}
+  if(rows.length>1)$('b').selectedIndex=1;$('dot').className='dot ok';
+  gate('',`연결됨 · Run ${rows.length}개`,null,'상단에서 Run A와 B를 고르고 <b>비교</b>를 누르세요.');if(qs.get('a'))$('a').value=qs.get('a');if(qs.get('b'))$('b').value=qs.get('b');if(qs.get('a')&&qs.get('b'))compare()
+}catch(e){$('dot').className='dot bad';gate('warn','API에 연결하지 못했어요',[e.message],`<span class="mono">${esc(root)}</span> · SSH 터널(8890)이나 서버 주소를 확인해주세요.`)}}
+async function compare(){try{const a=$('a').value,b=$('b').value;if(!a||!b)throw Error('Run 두 개가 필요해요');gate('','비교 중…');
   data=await get('/api/instances/compare?base='+encodeURIComponent(a)+'&target='+encodeURIComponent(b));
-  $('gate').replaceChildren();add($('gate'),'h2',data.comparable?'동일 독립 Test 비교 · 점수 차이 '+num(data.score_delta):'공식 비교 불가 / 진단 결과');
-  if(!data.comparable)add($('gate'),'p',data.reasons.join(' · ')).className='warn';
-  $('summary').replaceChildren(summary(data.base),summary(data.target));$('scene').replaceChildren();
-  [...new Set([...data.base.items,...data.target.items].map(i=>i.item_id))].forEach(i=>{const o=add($('scene'),'option',i);o.value=i});pick()
-}catch(e){$('gate').textContent=e.message}}
-$('connect').onclick=connect;$('compare').onclick=compare;$('scene').onchange=pick;connect();
+  if(data.comparable)gate('ok','동일 독립 Test 비교',null,'같은 입력·정답 고정본·프롬프트·디코딩 조건에서 모델만 다른 공식 비교예요.');
+  else gate('warn','공식 비교 불가 · 진단으로만 보세요',data.reasons,'점수 차이를 표시하지 않아요.');
+  const s=$('scores');s.replaceChildren(scoreCard(data.base,'A'));
+  const dl=h('div','card delta'+(data.comparable&&data.score_delta!=null?(data.score_delta>=0?' up':' down'):''));
+  dl.innerHTML=data.comparable&&data.score_delta!=null?`<span class="small muted">B − A</span><b>${data.score_delta>0?'+':''}${data.score_delta.toFixed(1)}</b><span class="small muted">종합 점수</span>`:`<span class="small muted">점수 차이</span><b style="color:var(--muted)">–</b><span class="small muted">비교 불가</span>`;
+  s.append(dl,scoreCard(data.target,'B'));s.hidden=false;
+  if(data.base.summary||data.target.summary){relCard();sliceCard()}else{$('relcard').hidden=true;$('slicecard').hidden=true}
+  sel=null;sceneCard()
+}catch(e){gate('warn','비교하지 못했어요',[e.message])}}
+$('connect').onclick=connect;$('compare').onclick=compare;connect();
 </script>
 </html>
