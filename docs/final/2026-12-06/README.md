@@ -11,6 +11,8 @@
 
 ## 구현 파일 및 공통 계약
 
+12/07 PM 산출물: [최종 보고서](pm_result.md) · [기술 명세 v1.2 부속 PDF](T1_SRS_v1.2_Addendum.pdf) · [포스터 초안 PDF](Team1_Final_Poster_Draft.pdf) · [발표 및 대본](PRESENTATION_SCRIPT_1210.md) · [제출 및 검산 가이드](SUBMISSION_GUIDE.md). 신규 결과 인계 후 수치와 시연을 갱신한다. 순수 CPU 회귀 63 passed / 1 skipped 확인.
+
 [검증 기록](VERIFICATION.md) — CPU 60 passed, 기존 실제 Dev 이미지 3/3 hash, synthetic 영상 검수 도구·결정 프레임 생성 확인. 실제 AWS/GPU 및 브라우저 통합은 각 담당자 인수 범위.
 
 | 산출물 | 위치 |

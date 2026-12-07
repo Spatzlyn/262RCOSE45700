@@ -1,0 +1,123 @@
+% !TeX program = xelatex
+% A1 landscape, editable draft; final size can be adjusted for venue.
+\documentclass[12pt]{article}
+\usepackage{fontspec}
+\setmainfont{Noto Sans CJK KR}
+\setsansfont{Noto Sans CJK KR}
+\XeTeXlinebreaklocale "ko"
+\XeTeXlinebreakskip=0pt plus 1pt
+\usepackage[paperwidth=841mm,paperheight=594mm,margin=20mm]{geometry}
+\usepackage{xcolor,booktabs,array,amsmath,hyperref}
+\definecolor{navy}{HTML}{15233F}
+\definecolor{yellow}{HTML}{FFE600}
+\definecolor{graybg}{HTML}{F2F4F7}
+\definecolor{green}{HTML}{16805D}
+\definecolor{red}{HTML}{C23B32}
+\hypersetup{hidelinks,unicode}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{9pt}
+\renewcommand{\arraystretch}{1.28}
+\newcommand{\sectionband}[1]{\par\vspace{9mm}\noindent\colorbox{navy}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{white}\sffamily\bfseries\fontsize{24}{30}\selectfont\strut #1}}\par\vspace{3mm}}
+\newcommand{\bigmetric}[2]{{\color{navy}\bfseries\fontsize{41}{48}\selectfont #1}\par{\fontsize{19}{25}\selectfont #2}\par}
+\newcommand{\barrow}[3]{\makebox[.37\linewidth][l]{#1}\color{#3}\rule{#2\linewidth}{7mm}\color{black}\par}
+\begin{document}
+\noindent\colorbox{yellow}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{\vspace{7mm}\centering\fontsize{22}{28}\selectfont\bfseries 2026 실전SW 프로젝트\quad Team 1\quad 카카오모빌리티 산학 프로젝트\vspace{7mm}}}
+\vspace{8mm}
+{\color{navy}\bfseries\fontsize{43}{57}\selectfont 한국 생활도로의 공간 이해와 사고 전 위험 대상 판단을 위한 VLM 평가 벤치마크\par}
+{\fontsize{24}{32}\selectfont Korean Local-road VLM Evaluation Benchmark\par}
+{\fontsize{19}{25}\selectfont 윤유경(PM)\quad 한태문(Data)\quad 하경흠(Model)\quad 문혜승(Backend)\quad 고연오(Frontend)\hfill 내부 초안 2026.12.07}
+\vspace{5mm}
+\hrule height 2pt
+\vspace{3mm}
+\fontsize{18}{26}\selectfont
+\begin{minipage}[t]{.317\textwidth}
+\sectionband{01 문제 정의와 목표}
+한국 생활도로는 보차도 경계, 주차 공간, 골목 연결부 및 가림이 복합적으로 나타난다. 단순 객체 인식뿐 아니라 객체가 진행 공간과 어떤 관계를 갖는지 평가해야 한다.
+\par 목표는 평가 엔지니어가 VLM의 구체적인 오류를 확인하고, 다른 모델을 동일 기준으로 비교할 수 있는 오프라인 벤치마크와 플랫폼을 구축하는 것이다.
+\sectionband{02 평가 항목}
+\begin{tabular}{p{.15\linewidth}p{.73\linewidth}}
+\toprule
+R1 & 경로 점유: 실제 접지가 진행 공간 안인 객체 각각 \\
+R2 & 연결부: 실제 통행 공간에 연결되는 경계 각각 \\
+R3 & 가림: 진행 판단에 필요한 관찰 가능한 차단 단서 \\
+\bottomrule
+\end{tabular}
+\par 핵심 상태 P/A/U와 개별 객체·영역을 분리. 연결부 이용자, 전·측방 가림, 병목은 보조 상태이다.
+\sectionband{03 데이터와 검수}
+\bigmetric{10,034장}{확보 생활도로 원천 이미지}
+\bigmetric{9장 / 63개}{승인된 기존 상태 판정 (Dev)}
+\par 원천 이미지 후보 12장/11개 촬영 그룹, hash 12/12 일치. 신규 독립 Test는 새 촬영 그룹에서 선별하며, 두 독립 검수 및 합의 후 고정한다.
+\par 원천 Polygon 111개 중 위상 검사 95개 통과, 16개 오류. 사람 검수 이후 표시하며 현재 개별 점수는 Box IoU.
+\end{minipage}\hfill
+\begin{minipage}[t]{.317\textwidth}
+\sectionband{04 개별 관계 채점}
+같은 관계 및 종류, Box IoU $\geq 0.5$ 조건에서 일대일 매칭한다. 정답 누락(FN)과 잘못 검출한 예측(FP)을 구분한다.
+\par\colorbox{graybg}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\centering
+\vspace{2mm}
+\(F_2=\frac{5TP}{5TP+4FN+FP}\)\par
+\vspace{2mm}
+종합 점수 = 상태 정확도 50\% + 가중 관계 F2 50\%\par
+\vspace{2mm}}}
+\par 근접도 가중치는 실제 이미지 접지 y 기준 near 2, mid 1.5, far/unknown 1. 유형·크기별 Recall과 실제 분모를 표시한다. 실제 거리를 추정한 값은 아니다.
+\sectionband{05 Track 1 개발 결과}
+\bigmetric{6/6}{Rev6 첫 응답 형식 유효 (기존 6장)}
+\bigmetric{54.8\%}{Rev6 상태/보조 판정 일치 23/42 (Dev)}
+\begin{tabular}{lrr}
+\toprule
+관계 & 일치 & 불일치 \\ \midrule
+R1 점유 & 4 & 2 \\
+R2 연결부 & 2 & 4 \\
+R3 가림 & 3 & 3 \\
+\bottomrule
+\end{tabular}
+\par 형식의 개선과 공간 판단의 개선을 구분해야 한다.
+\sectionband{06 독립 모델 비교}
+\begin{tabular}{p{.43\linewidth}p{.22\linewidth}p{.22\linewidth}}
+\toprule
+동일 Test & 모델 A & 모델 B \\ \midrule
+종합 점수 & N/A & N/A \\
+상태 정확도 & N/A & N/A \\
+가중 Macro F2 & N/A & N/A \\
+Strict Pass & N/A & N/A \\
+\bottomrule
+\end{tabular}
+\par 신규 Test 승인 및 실제 GPU 결과 인계 대기. N/A는 0점이 아님.
+\end{minipage}\hfill
+\begin{minipage}[t]{.317\textwidth}
+\sectionband{07 Track 2 사고 전 판단}
+4개 차대보행자 사고 영상의 28개 판단 시점. 해당 시점까지의 영상으로 충돌 관련 보행자를 선택하고 관찰 시점 위치를 특정한다.
+\par\textbf{기존 Draft 진단 (28개 요청)}
+\begin{tabular}{p{.57\linewidth}rr}
+\toprule
+방식 & 대상 & mIoU \\ \midrule
+직접 위치 출력 & 16/28 & .000 \\
+선택 ID 기반 Box & 16/28 & .663 \\
+최대 면적 후보 & 23/28 & .855 \\
+최하단 후보 & 19/28 & .679 \\
+\bottomrule
+\end{tabular}
+\par 후보 Box 기준선이 모델 대상 선택보다 높은 결과. v2 정수 frame index 개선, 최초 응답 보존. 실제 충돌/대상 검수 전 공식 점수 N/A.
+\sectionband{08 평가 플랫폼}
+\colorbox{graybg}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\centering\bfseries
+\vspace{2mm}입력 Manifest\par
+\(\downarrow\)\par
+모델 추론 / 원문 Run 저장\par
+\(\downarrow\)\par
+Reference 기반 채점 API\par
+\(\downarrow\)\par
+모델 비교 / 오류 위치 Viewer\vspace{2mm}}}
+\par\color{green}\textbf{TP 검출}\color{black}\quad\color{red}\textbf{FN 누락}\color{black}\quad\textcolor{olive}{\textbf{FP 오검출}}\par
+Raw GT는 모델 입력에서 분리. 동일 평가 조건 및 실패 분모 보존.
+\sectionband{09 결론과 한계}
+개발 실험은 출력 형식만으로 공간 판단 능력을 보장할 수 없음을 보여준다. 개별 누락과 오류 위치를 확인할 수 있는 채점 및 비교 도구를 구현했다.
+\par 작은 개발 표본과 신규 검수 전 결과로 일반화·실제 차량 제어 안전성을 주장하지 않는다.
+\par\fontsize{14}{20}\selectfont\color{navy}
+\textbf{코드 및 재현 자료}\par
+\url{https://github.com/Spatzlyn/262RCOSE45700/tree/release/final-20261210}
+\end{minipage}
+\vfill
+\noindent\hrule height 1pt
+\vspace{2mm}
+{\fontsize{14}{19}\selectfont 출처: AI Hub 71784, 597 / Team 1 저장 Run 및 12/02~07 검증 기록. 신규 Test 및 Track 2 실제 결과 인계 후 06·07 및 결론 갱신. 현재는 제출 전 초안.}
+\end{document}

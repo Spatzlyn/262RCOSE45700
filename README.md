@@ -1,6 +1,18 @@
 # Team 1 · 한국 생활도로 VLM 평가 벤치마크
 
-2026-12-02 통합 제출 기준본 (`release/final-20261202`). 개발 브랜치별 최신 작업, 합의 데이터, 실제 모델 출력, 평가 서버·화면 및 추가 정합성 검증을 한 곳에 모았다. 현재의 재현 가능한 결과와 최종 제출까지의 미완료 항목을 명시한다. 기존 `main`과 역할별 브랜치는 그대로 보존한다.
+2026-12-07 PM 정리 기준본 (`release/final-20261210`). 12/04 카카오 최종 멘토링 이후 개별 관계 채점, 누락·근접도 가중, 유형별 통계, 동일 Test 사전학습 VLM 비교를 구현했다. 신규 독립 Test GT 및 실제 GPU 결과는 인계 대기이며, 아래 12/02~03 수치는 과거 개발 결과로 보존한다. 기존 `main`, 역할별 브랜치 및 `release/final-20261202`는 그대로 보존한다.
+
+## 최신 제출 준비
+
+| 자료 | 내용 |
+|---|---|
+| [PM 최종 보고서](docs/final/2026-12-06/pm_result.md) | 12/04 피드백부터 12/07 실제 증거·남은 항목까지 |
+| [개별 평가 계약 v1.2](docs/final/2026-12-06/INSTANCE_CONTRACT.md) | R1/R2/R3 instance Box IoU, FN 가중, 통계, 동일 Test 비교 |
+| [공동 시작 가이드](docs/final/2026-12-06/README.md) | 역할별 진행 순서, 명령어 및 검증 |
+| [PM 검산 및 최종 통합](docs/final/2026-12-06/SUBMISSION_GUIDE.md) | 결과 검산 도구와 안전한 인계·통합·제출 절차 |
+| [v1.2 개정 부속 기술 명세 PDF](docs/final/2026-12-06/T1_SRS_v1.2_Addendum.pdf) · [LaTeX](docs/final/2026-12-06/T1_SRS_v1.2_Addendum.tex) | 12/04 이후 신규 요구사항 및 인수 조건 |
+| [최종 포스터 초안 PDF](docs/final/2026-12-06/Team1_Final_Poster_Draft.pdf) · [LaTeX](docs/final/2026-12-06/Team1_Final_Poster_Draft.tex) | A1 가로형, 실험 결과 도착 후 신규 수치 갱신 |
+| [최종 발표자료 초안](https://chatgpt.com/space/page_c2712c81a6a88191bc0f1204932c0012) · [발표 대본](docs/final/2026-12-06/PRESENTATION_SCRIPT_1210.md) | 기존 카카오 템플릿에 개별 평가/최종 결과 반영 구조 추가 |
 
 ## 제출 자료 (처음 보는 경우 이 순서대로)
 
@@ -42,7 +54,7 @@
 | 데이터 준비 | 원천 이미지 해시 12/12 확인, 11개 Source Group. 기존 후보 전체 Dev 12장, Train 0·독립 Test 0. 원천 Polygon 111개 중 95개 위상 검사 통과, 사람 검수 0개 |
 | 통합 검증 | 자동화 테스트 67개 통과 + 로컬 API–브라우저 4개 시나리오 통과 (Track 2 실제 영상 재생 제외) |
 
-현재 자료는 개발 Pilot과 Draft 진단의 보고서다. 최종 Base/Tuned 실험, 완전한 GT, 독립 Test, Track 2 실제 충돌 검수 및 GPU v2 재추론은 아직 수행되지 않았다. [수치별 해석](docs/final/2026-12-02/PROJECT_STATUS.md) 참고.
+현재 자료는 개발 Pilot과 Draft 진단의 보고서다. 12/04 피드백에 따라 최종에는 서로 다른 사전학습 VLM의 독립 Test 비교를 우선하고 Base/Tuned 학습은 후순위로 정했다. 완전한 GT, 독립 Test, Track 2 실제 충돌 검수 및 GPU v2 재추론은 아직 확인되지 않았다. [수치별 해석 및 최신 상태](docs/final/2026-12-06/pm_result.md) 참고.
 
 ## 로컬 실행
 

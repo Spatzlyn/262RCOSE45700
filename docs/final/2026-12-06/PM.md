@@ -2,6 +2,13 @@
 
 전체 마감 12/10 목요일 23:59 KST. 12/6 공동 구현·명세와 팀별 인계 준비 완료, 실제 신규 GT 및 GPU 실험은 미완료. 같은 Test의 서로 다른 모델 비교와 개별 오류 분석을 최종 성과로 잡고, QLoRA/Track3는 최우선에서 제외.
 
+## 12/07 PM 작업 결과
+
+- 평가 계약 및 범위 확정: [INSTANCE_CONTRACT.md](INSTANCE_CONTRACT.md), [v1.2 기술 명세 PDF](T1_SRS_v1.2_Addendum.pdf). 기존 승인 상태/Run 보존, 신규 독립 Test에 core instance 범위 적용.
+- 최종 문서 및 발표의 제출 전 초안: [보고서](pm_result.md), [포스터](Team1_Final_Poster_Draft.pdf), [발표자료](https://chatgpt.com/space/page_c2712c81a6a88191bc0f1204932c0012), [대본](PRESENTATION_SCRIPT_1210.md).
+- 신규 결과 검산 도구 및 통합 절차: [제출 가이드](SUBMISSION_GUIDE.md), CPU 회귀 63 passed / 1 skipped. 새 실제 GT 및 Run 수치를 입력하지 않았으므로 공식 최종 점수는 N/A.
+- 아래 기존 체크리스트는 실제 사진 독립 검수, 합의/동결, 실제 GPU·API·재생/운영 확인의 인수 조건으로 유지한다.
+
 ## 0. 공동 브랜치·마감 기준
 
 - [공동 시작 브랜치](https://github.com/Spatzlyn/262RCOSE45700/tree/release/final-20261210)
@@ -21,11 +28,11 @@
 
 ## 1. 평가 계약 PM 확정
 
-- [ ] 팀원에게 INSTANCE_CONTRACT.md 공유. R1 각각 점유 객체, R2 각각 연결 영역, R3 각각 가림 단서; 상태 P/A/U와 구분.
-- [ ] IoU 0.5 같은 종류 1:1, FN/FP, 가중 F2 및 50:50 종합 점수. near/mid/far=2/1.5/1, 근접도 불확실=1. 실제 거리가 아니라 검수 접지 y 사용. size 별도 분리. 분모 없는 N/A, Strict Pass 전부 충족.
-- [ ] Box IoU와 Polygon 표시 분리. 이전 교수님 요청에 맞게 검수 Polygon 표시 및 원본 윤곽 보존, 모델이 Box만 출력하는 현재에는 Polygon IoU 완료라 하지 않기.
-- [ ] 의도 및 변경 이력: 12/4 미팅의 여러 관계 개별 채점, 누락 가중, 근접도, geometry, 세부 통계, 모델 비교를 추가. 기존 상태/대응 기준 및 과거 Run 변경 금지.
-- [ ] 기한 내 10~12 신규 Test와 2개 실제 서로 다른 VLM 결과를 우선. 평가 표본 부족 시 독립성을 희생하지 않고 범위와 한계 명시.
+- [x] 공용 브랜치 및 담당자 안내에서 INSTANCE_CONTRACT.md 공유. R1 각각 점유 객체, R2 각각 연결 영역, R3 각각 가림 단서; 상태 P/A/U와 구분.
+- [x] IoU 0.5 같은 종류 1:1, FN/FP, 가중 F2 및 50:50 종합 점수. near/mid/far=2/1.5/1, 근접도 불확실=1. 실제 거리가 아니라 검수 접지 y 사용. size 별도 분리. 분모 없는 N/A, Strict Pass 전부 충족.
+- [x] Box IoU와 Polygon 표시 분리. 이전 교수님 요청에 맞게 검수 Polygon 표시 및 원본 윤곽 보존, 모델이 Box만 출력하는 현재에는 Polygon IoU 완료라 하지 않기.
+- [x] 의도 및 변경 이력: 12/4 미팅의 여러 관계 개별 채점, 누락 가중, 근접도, geometry, 세부 통계, 모델 비교를 추가. 기존 상태/대응 기준 및 과거 Run 변경 금지.
+- [x] 우선순위 결정: 기한 내 10~12 신규 Test와 2개 실제 서로 다른 VLM 결과를 우선. 평가 표본 부족 시 독립성을 희생하지 않고 범위와 한계 명시.
 
 ## 2. 데이터 결정 및 두 번째 검수자 (12/7~8)
 
