@@ -1,5 +1,7 @@
 # 12/09 통합 보고 · 12/10 23:59 KST 제출 준비
 
+> [12/09 후속 결정](PM_APPROVAL_1209.md) · 신규 12장 핵심 상태 36개 PM 승인. 개별 근거 승인 및 서버 고정 여부는 별도 확인. Track 2 미등록 원천 라벨 점검 명령 포함. 아래 기록보다 이 결정을 우선한다.
+
 [발표 대본](PRESENTATION_SCRIPT_1210.md) · [포스터 PDF](Team1_Final_Poster_Draft.pdf) · [편집본](Team1_Final_Poster_Draft.tex) · [제출 검산](SUBMISSION_GUIDE.md)
 
 ## 현재 설명할 수 있는 결과
