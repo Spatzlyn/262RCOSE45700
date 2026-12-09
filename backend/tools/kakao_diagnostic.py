@@ -4,14 +4,19 @@ from collections import Counter
 import hashlib
 import json
 from pathlib import Path
-from backend.scorer.score import canonical_hash, check_format, load_schema, match_boxes
-from backend.scorer.v11.instances import _entries, category, size_group, valid_box
-from backend.tools.kakao_pair import read, ratio, SELECTED, VERSION
+VERSION = "1.1-review"
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
 
 PIN='c9ae9321726b23c3f751a7bb6422805c7992de3cce4031a1195189708afc13ae'
 
 
 def inspect(ref, record):
+    from backend.scorer.score import check_format, load_schema, match_boxes
+    from backend.scorer.v11.instances import _entries, category, size_group, valid_box
     fmt=check_format(ref['item_id'],record,load_schema(VERSION))
     pred=fmt['parsed']['track1'] if fmt['valid'] else {}
     states={}
@@ -29,6 +34,7 @@ def inspect(ref, record):
 
 
 def summarize(rows):
+    from backend.tools.kakao_pair import ratio
     result={'최초 응답 유효':ratio(sum(r['status']=='valid' for r in rows),len(rows))}
     for k in ['R1','R2','R3','전체']:
         vals=[v['hit'] for r in rows for rel,v in r['states'].items() if k in (rel,'전체')]
@@ -42,6 +48,28 @@ def summarize(rows):
     return result
 
 
+def recover(images, refs):
+    """Match exact bytes only. This index cannot replace a reviewed split."""
+    wanted = {r['image_sha256']: r['item_id'] for r in refs}
+    if len(wanted) != len(refs):
+        raise ValueError('Duplicate image hash')
+    found = {}
+    for path in sorted(images.rglob('*')):
+        if path.suffix.lower() != '.png' or not path.is_file():
+            continue
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest in wanted:
+            iid = wanted[digest]
+            if iid in found or not path.resolve().is_relative_to(images.resolve()):
+                raise ValueError('Ambiguous or external image '+iid)
+            found[iid] = dict(item_id=iid, image_sha256=digest,
+                              image_relpath=path.relative_to(images).as_posix())
+            print('Matched', len(found), '/', len(refs), flush=True)
+    if len(found) != len(wanted):
+        raise ValueError('Missing exact images: '+str(sorted(set(wanted.values())-set(found))))
+    return found
+
+
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('action',choices=['prepare','report'])
@@ -52,7 +80,19 @@ def main():
     if hashlib.sha256(src.read_bytes()).hexdigest()!=PIN:
         raise ValueError('Use unchanged PM reference file')
     refs=[json.loads(l)['reference'] for l in src.read_text().splitlines()]
-    catalog={r['item_id']:r for r in map(json.loads,(root/'selection/items_proposed.jsonl').read_text().splitlines())}
+    source=root/'selection/items_proposed.jsonl'
+    cached=root/'diagnostic_image_index.json'
+    if cached.exists():
+        catalog=read(cached)
+    elif source.exists():
+        catalog={r['item_id']:r for r in map(json.loads,source.read_text().splitlines())}
+    elif a.action=='prepare':
+        print('No catalog here. Checking original PNG hashes for diagnostic use only.',flush=True)
+        catalog=recover(root.parent/'images',refs)
+        with cached.open('x') as f:
+            json.dump(catalog,f)
+    else:
+        raise ValueError('Prepare diagnostic inputs first')
     items=[]
     for r in refs:
         row=catalog[r['item_id']]
@@ -62,11 +102,16 @@ def main():
     manifest=dict(schema_version=VERSION,split_version='pm-state-1210',scope='diagnostic',freeze_hash=None,items=items)
     path=root/'diagnostic_input.json'
     if a.action=='prepare':
+        if path.exists() and read(path)==manifest:
+            print('Existing matching diagnostic manifest retained')
+            return
         with path.open('x') as f:
             json.dump(manifest,f)
         return
     if read(path)!=manifest:
         raise ValueError('Changed input')
+    from backend.tools.kakao_pair import SELECTED
+    from backend.scorer.score import canonical_hash
     runs=[]
     settings=[]
     names=[]

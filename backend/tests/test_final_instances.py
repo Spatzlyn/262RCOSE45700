@@ -183,3 +183,18 @@ def test_kakao_diagnostic_categories():
     m=diagnostic(rows)
     assert m['전체 상태']=='3/6 (50.0%)'
     assert m['pedestrian 유효 출력 미일치 / 응답 실패']=='0 / 1'
+
+
+def test_recover_exact_images_only(tmp_path):
+    import pytest
+    from backend.tools.kakao_diagnostic import recover
+    path=tmp_path/'K'/'scene.png'
+    path.parent.mkdir()
+    path.write_bytes(b'example')
+    refs=[dict(item_id='one',image_sha256=hashlib.sha256(path.read_bytes()).hexdigest())]
+    assert recover(tmp_path,refs)['one']['image_relpath']=='K/scene.png'
+    (tmp_path/'other.png').write_bytes(b'example')
+    with pytest.raises(ValueError):
+        recover(tmp_path,refs)
+    with pytest.raises(ValueError):
+        recover(path.parent/'missing',refs)
