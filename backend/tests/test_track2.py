@@ -192,3 +192,11 @@ def test_review_rejects_out_of_range_frame(tmp_store, tmp_path):
 def test_legacy_handoff_cannot_claim_first_response(tmp_store):
     a=type("A",(),{"response_policy":"first_response"})()
     assert not track2_data.cmd_import_handoff(a)["ok"]
+
+
+def test_expansion_review_source(tmp_store, tmp_path):
+    iid = next(k for k, it in t2.items().items() if it["clip_id"] == CLIP)
+    assert not review(tmp_path, target_overrides={iid: {"target_source": "unverified"}})["ok"]
+    source = "human-reviewed candidate assignment"
+    assert review(tmp_path, target_overrides={iid: {"target_source": source}})["ok"]
+    assert t2.references()[iid]["target_source"] == source

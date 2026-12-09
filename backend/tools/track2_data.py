@@ -150,9 +150,12 @@ def cmd_review(a):
                 continue
             override = overrides[iid]
             allowed = {"target_candidate_ids", "n_targets", "target_visible", "target_box_xyxy_px",
-                       "target_review_note"}
+                       "target_review_note", "target_source"}
             if not isinstance(override, dict) or set(override) - allowed:
                 e.append(f"{iid}: override can change only target review fields")
+                continue
+            if "target_source" in override and override["target_source"] != "human-reviewed candidate assignment":
+                e.append(f"{iid}: unsupported target source")
                 continue
             merged = {**(refs.get(iid) or {}), **override}
             ids = merged.get("target_candidate_ids")
