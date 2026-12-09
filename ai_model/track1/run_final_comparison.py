@@ -27,7 +27,7 @@ INSTRUCTION = ("Enumerate ALL definite R1 occupied objects, ALL R2 connection re
 def check_inputs(manifest, image_root):
     if set(manifest) != {"schema_version", "split_version", "scope", "freeze_hash", "items"}:
         raise ValueError("input manifest must be the allowlisted final_track1 manifest")
-    if manifest["schema_version"] != "1.1-review" or manifest["scope"] not in ("dev", "test"):
+    if manifest["schema_version"] != "1.1-review" or manifest["scope"] not in ("dev", "test", "diagnostic"):
         raise ValueError("unknown manifest schema/scope")
     if manifest["scope"] == "test" and not manifest["freeze_hash"]:
         raise ValueError("Test requires a frozen manifest")
@@ -48,9 +48,9 @@ def check_inputs(manifest, image_root):
     return checked
 
 
-def messages(iid, path):
+def messages(iid, path, instruction=INSTRUCTION):
     out = build_messages({"prompt": {"version": PROMPT_VERSION}, "item_id": iid}, path)
-    out[1]["content"][1]["text"] += "\n" + INSTRUCTION
+    out[1]["content"][1]["text"] += "\n" + instruction
     return out
 
 
@@ -79,11 +79,11 @@ def load_model(model_dir, quantization):
     return proc, model.eval(), config
 
 
-def generate(proc, model, config, iid, path, max_tokens, seed, timeout):
+def generate(proc, model, config, iid, path, max_tokens, seed, timeout, instruction=INSTRUCTION):
     import torch
     from PIL import Image
     from transformers import set_seed
-    msg = messages(iid, path)
+    msg = messages(iid, path, instruction)
     kwargs = {"tokenize": False, "add_generation_prompt": True}
     gemma4 = config.get("model_type") == "gemma4"
     if gemma4:
@@ -136,7 +136,12 @@ def main():
     p.add_argument("--max-new-tokens", type=int, default=4096)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--timeout", type=float, default=300)
+    p.add_argument("--selected-choice", type=Path)
     a = p.parse_args()
+    instruction = INSTRUCTION
+    if a.selected_choice:
+        from backend.tools.kakao_pair import selected
+        instruction = selected(a.selected_choice)
     manifest = json.loads(a.manifest.read_text(encoding="utf-8"))
     checked = check_inputs(manifest, a.images_root)
     meta, _, _ = load_prompt(PROMPT_VERSION)
@@ -159,7 +164,7 @@ def main():
     for iid, path in checked.items():
         started = datetime.now(timezone.utc).isoformat()
         try:
-            row = generate(proc, model, config, iid, path, a.max_new_tokens, a.seed, a.timeout)
+            row = generate(proc, model, config, iid, path, a.max_new_tokens, a.seed, a.timeout, instruction)
         except Exception as exc:
             row = {"status": "error", "error": f"{type(exc).__name__}: {exc}", "raw_text": None, "output_text": None}
             torch.cuda.empty_cache()
@@ -174,7 +179,7 @@ def main():
                    "config_sha256": hashlib.sha256((a.model_dir/"config.json").read_bytes()).hexdigest(),
                    "adapter": None, "model_type": config.get("model_type")},
          "prompt": {"version": PROMPT_VERSION, "system_sha256": meta["system_sha256"],
-                    "task_sha256": meta["task_sha256"], "instance_instruction_sha256": hashlib.sha256(INSTRUCTION.encode()).hexdigest()},
+                    "task_sha256": meta["task_sha256"], "instance_instruction_sha256": hashlib.sha256(instruction.encode()).hexdigest()},
          "decoding": {"max_new_tokens": a.max_new_tokens, "seed": a.seed, "do_sample": False, "timeout_s": a.timeout},
          "environment": {"torch": torch.__version__, "transformers": transformers.__version__,
                          "gpu": torch.cuda.get_device_name(0)}})

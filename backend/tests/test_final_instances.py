@@ -161,3 +161,25 @@ class TestInstances(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_kakao_pair_report(tmp_path):
+    from types import SimpleNamespace
+    from backend.tools import kakao_pair as k
+    meta=dict(data_version={'scope':'test'},prompt={'instance_instruction_sha256':k.SELECTED},decoding={})
+    def run(name):
+        m=dict(meta,model=dict(model_id=name,quantization='nf4'))
+        return name,m,['sample'],{'sample':record(prediction()) if name=='a' else {'status':'timeout'}}
+    with patch.object(k,'validate_run',side_effect=run), patch.object(k.store,'references',return_value={'sample':reference()}):
+        k.report(SimpleNamespace(dirs=['a','b'],out=tmp_path/'out'))
+    t=(tmp_path/'out/comparison.md').read_text()
+    assert '100.0%' in t and 'pedestrian' in t and 'A TP / B FN' in t and 'timeout' in t
+
+
+def test_kakao_diagnostic_categories():
+    from backend.tools.kakao_diagnostic import inspect, summarize as diagnostic
+    ref=reference()
+    rows=[inspect(ref,record(prediction())),inspect(ref,{'status':'timeout'})]
+    m=diagnostic(rows)
+    assert m['전체 상태']=='3/6 (50.0%)'
+    assert m['pedestrian 유효 출력 미일치 / 응답 실패']=='0 / 1'

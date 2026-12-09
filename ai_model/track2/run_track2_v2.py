@@ -151,17 +151,26 @@ def validate_raw(raw, task, ids, size):
         return False
 
 
-def prepare_item(it, video_root):
+def prepare_item(it, video_root, mode="original"):
     path = (video_root / it["video_relpath"]).resolve()
     if not path.is_relative_to(video_root.resolve()) or not path.is_file():
         raise ValueError("video missing or outside video root")
     seq = frames_by_index(path, it["decision_frame_index"], it["decision_time_s"])
+    if mode in ("single","early-single"):
+        seq = seq[-1:]
     plain = seq[-1][2]
     if "width" in it and [it["width"], it["height"]] != list(plain.size):
         raise ValueError("video and manifest resolutions differ")
     validate_candidates(it["candidates"], plain.size, it["candidate_ids"])
     marked = mark_candidates(plain, it["candidates"])
     q = questions(*plain.size, [t for _, t, _ in seq], it["candidate_ids"])
+    if mode != "original":
+        horizon = 4 if mode.startswith("early-") else HORIZON
+        # Identical question for both arms. Actual timestamps remain in the audit record.
+        common = ("전방 이미지가 시간순으로 제공됩니다. 마지막 이미지가 판단 시점입니다. "
+                  f"보이는 정보로 앞으로 {horizon:.0f}초 동안 자차와 충돌할 가능성이 가장 높은 "
+                  "보행자를 한 명 선택하세요. 실제 충돌 발생 여부는 단정하지 마세요.")
+        q = {k: common + v.split("단정하지 마세요.", 1)[1] for k,v in q.items()}
     record = {
         "item_id": it["item_id"],
         "decision": it["decision_time_s"],
@@ -175,7 +184,7 @@ def prepare_item(it, video_root):
         "plain_rgb_sha256": hashlib.sha256(plain.tobytes()).hexdigest(),
         "marked_rgb_sha256": hashlib.sha256(marked.tobytes()).hexdigest(),
         "candidate_ids": it["candidate_ids"],
-        "prompt_version": PROMPT_VERSION,
+        "prompt_version": PROMPT_VERSION if mode == "original" else "paired-v1-"+mode,
         "prompt_sha256": {k: hashlib.sha256(v.encode()).hexdigest() for k, v in q.items()},
     }
     return seq, marked, q, record
@@ -224,7 +233,9 @@ def main():
     p.add_argument("--model-dir", type=Path)
     p.add_argument("--adapter-dir", type=Path)
     p.add_argument("--check-only", action="store_true")
+    p.add_argument("--mode", choices=["original","single","history","early-single","early-history"], default="original")
     args = p.parse_args()
+    mode = args.mode
     rows = json.loads(args.candidates_json.read_text(encoding="utf-8"))["items"]
     by_id = {it["item_id"]: it for it in rows}
     if len(by_id) != len(rows):
@@ -244,8 +255,8 @@ def main():
     save(args.out / "requests.json", [{"item_id": i} for i in ids])
     save(args.out / "run_meta.json", {
         "model": {"model_id": MODEL_ID, "revision": REVISION, "adapter": str(args.adapter_dir) if args.adapter_dir else None},
-        "prompt_version": PROMPT_VERSION, "response_policy": "check_only" if args.check_only else "first_response",
-        "official": not args.check_only, "requested_item_ids": ids,
+        "prompt_version": PROMPT_VERSION if mode == "original" else "paired-v1-"+mode, "response_policy": "check_only" if args.check_only else "first_response",
+        "official": not args.check_only and mode == "original", "requested_item_ids": ids,
         "candidate_manifest_sha256": sha(args.candidates_json), "seed": 42,
         "generation": {"do_sample": False, "max_new_tokens": 128},
     })
@@ -254,7 +265,7 @@ def main():
     for i in ids:
         out = args.out / i
         try:
-            seq, marked, q, record = prepare_item(by_id[i], args.video_root)
+            seq, marked, q, record = prepare_item(by_id[i], args.video_root, mode)
             save(out / "input_record.json", record)
             save(out / "prompts.json", q)
             if args.check_only:
