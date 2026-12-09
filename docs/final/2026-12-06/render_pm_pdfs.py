@@ -165,7 +165,7 @@ def poster(paths,out):
     p.text(m+15,m+5,w-2*m-30,"2026 실전SW 프로젝트 / Team 1 / 카카오모빌리티 산학 프로젝트",27,True,NAVY)
     y=p.text(m,123,w-2*m,"한국 생활도로의 공간 이해와 사고 전 위험 대상 판단을 위한 VLM 평가 벤치마크",43,True,NAVY)+4
     y=p.text(m,y,w-2*m,"Korean Local-road VLM Evaluation Benchmark",25,color=GRAY)+4
-    y=p.text(m,y,w-2*m,"윤유경(PM)   한태문(Data)   하경흠(Model)   문혜승(Backend)   고연오(Frontend)     |     2026.12.07 제출 전 초안",21,color=GRAY)+18
+    y=p.text(m,y,w-2*m,"윤유경(PM)   한태문(Data)   하경흠(Model)   문혜승(Backend)   고연오(Frontend)     |     2026.12.09 제출 전 초안",21,color=GRAY)+18
     p.rect(m,y,w-2*m,2,YELLOW); top=y+20
     fs=23
     def section(x,y,t):return p.heading(x,y,c,t,27)+8
@@ -182,7 +182,7 @@ def poster(paths,out):
     y=section(x,y,"03 데이터와 검수")
     y=metric(x,y,"10,034장","확보된 생활도로 원천 이미지")
     y=metric(x,y,"9장 / 63개","기존 승인 상태 정답 (Dev)")
-    y=para(x,y,"12장/11개 촬영 그룹, 이미지 해시 12/12. 신규 Test는 새 촬영 그룹에서 두 사람이 독립적으로 검수하고 합의 후 고정한다. 원천 Polygon 111개 중 위상 검사 95개 통과, 16개 검토 필요. 공식 점수는 Box IoU.")
+    y=para(x,y,"12장/11개 촬영 그룹, 이미지 해시 12/12. 새 촬영 그룹 12장 선정 및 1차 검토 완료. 합의 후 고정 예정. 원천 Polygon 111개 중 위상 검사 95개 통과, 16개 검토 필요. 공식 점수는 Box IoU.")
     assert y<1585,("left",y)
     x=m+c+gap; y=top
     y=section(x,y,"04 개별 관계 평가")
@@ -200,15 +200,15 @@ def poster(paths,out):
         p.text(x+475,y,c-475,f"{a}/{n}",18,True,INK)
         y+=34
     y+=12
-    y=section(x,y,"06 동일 Test 모델 비교")
-    y=p.table(x,y,c,["지표","모델 A","모델 B"],[["종합 점수","N/A","N/A"],["상태 정확도","N/A","N/A"],["가중 Macro F2","N/A","N/A"],["Strict Pass","N/A","N/A"]],[2,1,1],20)
-    y=para(x,y,"신규 Test/GPU 실제 결과 대기. N/A는 0점이 아니다.")
+    y=section(x,y,"06 개발 실험 · 최초 응답 검사")
+    y=p.table(x,y,c,["지시문","Gemma 4","Gemma 3"],[["기본","0/3","0/3"],["selfcheck01","2/3","0/3"],["rev6align01","1/3","0/3"]],[2,1,1],20)
+    y=para(x,y,"Gemma 4 E4B와 3 4B의 구조·근거 검사 통과 수. 두 모델에 selfcheck01을 적용할 예정이며 독립 Test 정확도는 미산출.")
     assert y<1585,("middle",y)
     x=m+2*(c+gap); y=top
     y=section(x,y,"07 Track 2 사고 전 대상 판단")
     y=para(x,y,"차대보행자 사고 영상 4개, 28개 판단 시점. 관찰 시점까지의 영상에서 사고 관련 보행자를 식별하고 현재 위치를 특정한다.")
     y=p.table(x,y,c,["기존 Draft 진단","대상","mIoU"],[["직접 위치","16/28",".000"],["선택 ID → 후보 Box","16/28",".663"],["최대 면적 후보","23/28",".855"],["최하단 후보","19/28",".679"]],[2.3,1,1],19.5)
-    y=para(x,y,"대상 선택은 단순 기준선보다 낮았다. 정수 프레임 v2와 최초 응답 보존을 구현했다. 실제 충돌/대상 검수 전 공식 점수 N/A.")
+    y=para(x,y,"v2 원본 입력 28건 재확인. ID 형식 28건, 위치 형식 23건 통과. 시간·대상 검토 후 한 영상의 최대 6건이 후보로 남았다. 공식 점수 미산출.")
     y=section(x,y,"08 평가 플랫폼")
     for title in ["입력 Manifest","모델 추론 및 원문 Run","Reference 기반 채점 API","모델 비교 및 오류 위치 Viewer"]:
         p.rect(x+14,y,c-28,37,LIGHT)
@@ -217,11 +217,11 @@ def poster(paths,out):
     y+=7
     y=para(x,y,"GT는 모델 입력에서 분리한다. TP(초록), FN(빨강), FP(주황) 근거와 실제 분모를 표시한다.")
     y=section(x,y,"09 결론과 한계")
-    y=para(x,y,"출력 형식만으로 공간 판단을 보장할 수 없었다. 개별 누락과 오류 위치를 진단하고 모델 간 비교할 수 있는 구현을 완성했다. 작은 표본, 미검수 및 재추론 전 상태를 명시하며 실제 차량 제어 안전성을 주장하지 않는다.")
+    y=para(x,y,"출력 형식만으로 공간 판단을 보장할 수 없었다. 개별 누락과 오류 위치를 진단하고 모델 간 비교할 수 있는 구현을 완성했다. 표본이 작고 독립 평가가 남아 실제 차량 제어 안전성을 주장하지 않는다.")
     y=p.text(x,y,c,"GitHub: github.com/Spatzlyn/262RCOSE45700  /  release/final-20261210",16,color=GRAY)
     assert y<1585,("right",y)
     p.rect(m,1603,w-2*m,2,NAVY)
-    p.text(m,1611,w-2*m,"출처: AI Hub 71784, 597 / Team 1 저장 Run 및 12/02~07 검증 기록. 신규 Test·Track 2 실험 결과 인계 후 06·07 및 결론을 갱신한다.",17,color=GRAY)
+    p.text(m,1611,w-2*m,"출처: AI Hub 71784, 597 / Team 1 저장 Run 및 12/09 통합 기록. 기존 영상 진단과 신규 출력 검사의 분모를 구분했다.",17,color=GRAY)
     doc.save(out,garbage=4,deflate=True)
 
 

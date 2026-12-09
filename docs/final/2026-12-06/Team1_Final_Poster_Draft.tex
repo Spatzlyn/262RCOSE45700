@@ -26,7 +26,7 @@
 \vspace{8mm}
 {\color{navy}\bfseries\fontsize{43}{57}\selectfont 한국 생활도로의 공간 이해와 사고 전 위험 대상 판단을 위한 VLM 평가 벤치마크\par}
 {\fontsize{24}{32}\selectfont Korean Local-road VLM Evaluation Benchmark\par}
-{\fontsize{19}{25}\selectfont 윤유경(PM)\quad 한태문(Data)\quad 하경흠(Model)\quad 문혜승(Backend)\quad 고연오(Frontend)\hfill 내부 초안 2026.12.07}
+{\fontsize{19}{25}\selectfont 윤유경(PM)\quad 한태문(Data)\quad 하경흠(Model)\quad 문혜승(Backend)\quad 고연오(Frontend)\hfill 내부 초안 2026.12.09}
 \vspace{5mm}
 \hrule height 2pt
 \vspace{3mm}
@@ -47,7 +47,7 @@ R3 & 가림: 진행 판단에 필요한 관찰 가능한 차단 단서 \\
 \sectionband{03 데이터와 검수}
 \bigmetric{10,034장}{확보 생활도로 원천 이미지}
 \bigmetric{9장 / 63개}{승인된 기존 상태 판정 (Dev)}
-\par 원천 이미지 후보 12장/11개 촬영 그룹, hash 12/12 일치. 신규 독립 Test는 새 촬영 그룹에서 선별하며, 두 독립 검수 및 합의 후 고정한다.
+\par 원천 이미지 후보 12장/11개 촬영 그룹, hash 12/12 일치. 새 촬영 그룹 12장 선정 및 1차 검토 완료. 합의 후 고정 예정.
 \par 원천 Polygon 111개 중 위상 검사 95개 통과, 16개 오류. 사람 검수 이후 표시하며 현재 개별 점수는 Box IoU.
 \end{minipage}\hfill
 \begin{minipage}[t]{.317\textwidth}
@@ -72,17 +72,16 @@ R3 가림 & 3 & 3 \\
 \bottomrule
 \end{tabular}
 \par 형식의 개선과 공간 판단의 개선을 구분해야 한다.
-\sectionband{06 독립 모델 비교}
+\sectionband{06 개발 실험 · 최초 응답 검사}
 \begin{tabular}{p{.43\linewidth}p{.22\linewidth}p{.22\linewidth}}
 \toprule
-동일 Test & 모델 A & 모델 B \\ \midrule
-종합 점수 & N/A & N/A \\
-상태 정확도 & N/A & N/A \\
-가중 Macro F2 & N/A & N/A \\
-Strict Pass & N/A & N/A \\
+지시문 & Gemma 4 & Gemma 3 \\ \midrule
+기본 & 0/3 & 0/3 \\
+selfcheck01 & 2/3 & 0/3 \\
+rev6align01 & 1/3 & 0/3 \\
 \bottomrule
 \end{tabular}
-\par 신규 Test 승인 및 실제 GPU 결과 인계 대기. N/A는 0점이 아님.
+\par Gemma 4 E4B와 3 4B의 구조·근거 검사 통과 수. 두 모델에 selfcheck01을 적용할 예정이며 독립 Test 정확도는 미산출.
 \end{minipage}\hfill
 \begin{minipage}[t]{.317\textwidth}
 \sectionband{07 Track 2 사고 전 판단}
@@ -97,7 +96,7 @@ Strict Pass & N/A & N/A \\
 최하단 후보 & 19/28 & .679 \\
 \bottomrule
 \end{tabular}
-\par 후보 Box 기준선이 모델 대상 선택보다 높은 결과. v2 정수 frame index 개선, 최초 응답 보존. 실제 충돌/대상 검수 전 공식 점수 N/A.
+\par v2 원본 입력 28건 재확인. ID 형식 28건, 위치 형식 23건 통과. 시간·대상 검토 후 한 영상의 최대 6건이 후보로 남았다. 공식 점수 미산출.
 \sectionband{08 평가 플랫폼}
 \colorbox{graybg}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\centering\bfseries
 \vspace{2mm}입력 Manifest\par
@@ -111,7 +110,7 @@ Reference 기반 채점 API\par
 Raw GT는 모델 입력에서 분리. 동일 평가 조건 및 실패 분모 보존.
 \sectionband{09 결론과 한계}
 개발 실험은 출력 형식만으로 공간 판단 능력을 보장할 수 없음을 보여준다. 개별 누락과 오류 위치를 확인할 수 있는 채점 및 비교 도구를 구현했다.
-\par 작은 개발 표본과 신규 검수 전 결과로 일반화·실제 차량 제어 안전성을 주장하지 않는다.
+\par 작은 개발 표본만으로 일반화·실제 차량 제어 안전성을 주장하지 않는다.
 \par\fontsize{14}{20}\selectfont\color{navy}
 \textbf{코드 및 재현 자료}\par
 \url{https://github.com/Spatzlyn/262RCOSE45700/tree/release/final-20261210}
@@ -119,5 +118,5 @@ Raw GT는 모델 입력에서 분리. 동일 평가 조건 및 실패 분모 보
 \vfill
 \noindent\hrule height 1pt
 \vspace{2mm}
-{\fontsize{14}{19}\selectfont 출처: AI Hub 71784, 597 / Team 1 저장 Run 및 12/02~07 검증 기록. 신규 Test 및 Track 2 실제 결과 인계 후 06·07 및 결론 갱신. 현재는 제출 전 초안.}
+{\fontsize{14}{19}\selectfont 출처: AI Hub 71784, 597 / Team 1 저장 Run 및 12/09 통합 기록. 기존 영상 진단과 신규 출력 검사의 분모를 구분했다.}
 \end{document}
