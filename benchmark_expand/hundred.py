@@ -6,8 +6,17 @@ from .review import verify,KEYS
 from PIL import Image
 HERE=Path(__file__).parent
 INDEX='9f02cabd1d0b1d805148ddff45b9f60de112f772ac006198abd6ba12954b550f'
-SEED=HERE/'seed100.tsv'
-HOT={5,13,17,25,33,34,47,101,156,314,111,215,290,388,292}
+SEED=HERE/'rechecked100.tsv'
+HOT={4,5,13,17,23,25,33,34,47,51,52,53,57,58,59,60,62,65,76,77,80,81,83,85,94,96,97,98,100}
+def hint(j,a):
+    _,old,ids,_=(HERE/'seed100.tsv').read_text().splitlines()[j-1].split('\t')
+    now=''.join(a[k] for k in KEYS)
+    d=[f'R{k+1} {x} → {y}' for k,(x,y) in enumerate(zip(old,now)) if x!=y]
+    if ids!=(','.join(a['ids']) or '-'):d.append('근거 번호 수정')
+    if now[0]=='P' and not a['ids']:d.append('대상 번호 미지정 · 위치는 메모 참조')
+    if j==51:d.append('유일한 R2 없음 후보 · 옹벽과 난간 확인')
+    if j in {5,13,17,25,33,94}:d.append('진행 방향 확인 · 정하기 어려우면 보류')
+    return ' · '.join(d) or '관계 판정 유지'
 def key(mode):return hashlib.sha256((INDEX+sha(SEED)+mode).encode()).hexdigest()
 def records(b):
     if sha(b/'selected.jsonl')!=INDEX:raise ValueError('Wrong selection or changed ordering')
@@ -37,11 +46,7 @@ def render(b,o,preview=None):
         for x in obs:x['id']=str(x['id'])
         label=f'{part} · 검토 {j:03} · 원천 목록 {n:03}'
         state='/'.join(a[k] for k in KEYS)
-        hint='축소판 초안 · 경계와 접지를 사진에서 다시 확인' if j>50 else '기본 초안'
-        if preview and j>50:hint+=' · 이 미리보기에는 원천 윤곽 없음'
-        if n in {34,47}:hint+=' · 원천 객체 누락 가능'
-        if n==101:hint+=' · 유일한 R2 없음 후보. 난간과 옹벽의 끊김 확인'
-        ds.append(dict(id=i,sha=a['sha'],label=label,priority=n in HOT,role=mode,round=key(mode),seed=a,objects=obs,image=base64.b64encode(im).decode(),prior=label+' · '+hint+'\nAI 초안 '+state+'\n'+a['note']))
+        ds.append(dict(id=i,sha=a['sha'],label=label,priority=j in HOT,role=mode,round=key(mode),seed=a,objects=obs,image=base64.b64encode(im).decode(),prior=label+' · ' +hint(j,a)+'\nAI 초안 '+state+'\n'+a['note']))
         table.append(dict(review=j,source=n,group=part,status='AI_draft',id=i,recording=r['recording'],**{k:a[k] for k in KEYS},reason=a['note']))
     s=(HERE/'review100.html').read_text().replace('__MODE__','축소 미리보기 · 승인 불가' if preview else '최종 검토 · 원본 해상도 JPEG')
     (o/'Review100.html').write_text(s.replace('__DATA__',dump(ds).replace('<','\\u003c')))
@@ -70,7 +75,7 @@ def seal(b,p):
         write(f/'inputs.json',dict(items=keep))
         write(f/'states.json',dict(scope=name+' R1-R3 only',approver=a['reviewer'],method='AI-assisted human review',agreement=None,states=states,groups=groups,omitted=omit,draft_sha=sha(SEED),review_sha=sha(p)))
         write(f/'lock.json',{k:sha(f/k) for k in ('inputs.json','states.json')})
-    shutil.copyfile(p,out/'human.json');shutil.copyfile(SEED,out/'seed100.tsv')
+    shutil.copyfile(p,out/'human.json');shutil.copyfile(SEED,out/'rechecked100.tsv')
     csvout(out/'decisions.csv',decisions);write(out/'audit.json',audit);print(out)
 def metrics(out):
     tab=[]
