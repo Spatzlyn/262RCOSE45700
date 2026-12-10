@@ -48,6 +48,27 @@
 
 기존 Dev 결과(`v11_a_rev6_pilot6`, 6장 7개 판정 23/42)는 그대로 유지된다.
 
+### 12/10 갱신 · 합의 GT로 부분 평가 (봉인 없음, PM 결정)
+
+유경님·태문님 합의 GT `polygon12-v5-consensus-20261210`(암호화 묶음, sha256 확인)을 운영 서버에 등록했다. 12장 모두 채점기 검증 통과. R1 보류 3장(04·10·11, 접지 불확실)과 02의 R2(U) 때문에 freeze는 하지 않고 부분 평가로 진행한다.
+
+- 카탈로그: 신규 12장 추가 (`tools/register_test12_partial.py`, 사진 hash 재확인)
+- 정답: `import_references` dry-run 12/12 통과 후 등록 (Reviewed 12)
+- Run: `kakao_diag_a`, `kakao_diag_b`를 첫 응답 그대로 `scope=diagnostic`, `official=false`로 등록
+- API: `/api/instances/runs/{run}`이 diagnostic Run을 `partial_diagnostic`으로 채점해 표시, `/api/instances/compare`는 양쪽 결과와 함께 `comparable=false`·사유 반환
+- 위치 채점 범위: R1 9장(객체 44) · R2 11장(17) · R3 12장(12)
+
+| 부분 평가 (공식 아님) | Gemma 4 E4B | Gemma 3 4B |
+|---|---|---|
+| 첫 응답 유효 | 5/12 | 0/12 |
+| 상태 판정 | 12/36 | 0/36 |
+| R1 점유 객체 TP / FN / FP | 1 / 43 / 11 | 0 / 44 / 0 |
+| R2 연결부 TP / FN / FP | 0 / 17 / 7 | 0 / 17 / 0 |
+| R3 가림 TP / FN / FP | 0 / 12 / 0 | 0 / 12 / 0 |
+| 종합 점수 | N/A (`incomplete_instance_review`) | N/A |
+
+등록 전 백업 `/data/backend-store-backup-20261210T092130Z.tar.gz`. 기존 Run result hash 변화 없음.
+
 ## 3. Track 2 · `expansion20` (공식)
 
 검토 정답 `t2-review-31434e9a7b55` (8개 영상·20개 판단 시점, 모두 Reviewed), 첫 응답 Run. 운영 API에서 계산한 값이 PM `metrics20.json`과 일치한다. result_hash `c518c4a4…`.
