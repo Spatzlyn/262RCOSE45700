@@ -1,4 +1,4 @@
-# 12월 10일 검토 확정 · 생활도로 99장
+[99장 추론 완료 · 396개 응답 원문 분석 및 형식 재채점](results99/README.md) · [조건별 결과](results99/summary.csv) · [남은 24건](results99/unresolved.csv)\n\n# 12월 10일 검토 확정 · 생활도로 99장
 
 [검토 결정 원본](final100.json) · [추가 관찰 결과 산출 코드](attention.py)
 
