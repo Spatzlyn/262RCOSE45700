@@ -1,0 +1,14 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,booktabs,tabularx,amsmath,fancyhdr,xcolor,hyperref}
+\usepackage[margin=22mm,headheight=16pt]{geometry}
+\setmainfont{Noto Serif CJK KR}
+\setsansfont{Noto Sans CJK KR}
+\XeTeXlinebreaklocale "ko"
+\XeTeXlinebreakskip=0pt plus 1pt
+\hypersetup{unicode,hidelinks}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\linespread{1.18}\renewcommand{\arraystretch}{1.22}
+\pagestyle{fancy}\fancyhf{}\lhead{\small TEAM 1 / 실전SW프로젝트}\rhead{\small 2026.12.11}\cfoot{\thepage}
+\newcommand{\titleline}[2]{{\sffamily\small #1\par}{\sffamily\bfseries\LARGE #2\par}\vspace{4mm}}
+\newcommand{\sub}[1]{\par\vspace{3mm}{\sffamily\bfseries\large #1}\par}
+\newcommand{\rowtab}[1]{\par\begin{tabularx}{\linewidth}{@{}p{32mm}X@{}}\toprule #1\bottomrule\end{tabularx}\par}

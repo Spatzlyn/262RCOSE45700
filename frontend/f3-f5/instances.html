@@ -10,6 +10,10 @@
 .logo{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--yellow);color:var(--navy);font-weight:700}
 .top a{color:#c9d3ea;font-size:12.5px;text-decoration:none;border:1px solid #4a5a82;border-radius:7px;padding:4px 9px}.top a:hover{color:#fff}
 .tab{background:var(--yellow);color:var(--navy);border-radius:7px;padding:4px 10px;font-size:12.5px;font-weight:600}
+.htabs{display:inline-flex;gap:4px}.htabs button{border:1px solid #4a5a82;background:transparent;color:#c9d3ea;border-radius:7px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer}.htabs button.on{background:var(--yellow);color:var(--navy);border-color:var(--yellow);font-weight:600}
+.exp .tbl{width:100%;border-collapse:collapse;font-size:12.5px}.exp th{font-weight:500;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.exp td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}.exp tr.def td{background:#fffbea}.exp .num{font-family:var(--mono);font-size:12px;white-space:nowrap}
+.hbar{position:relative;height:18px;background:var(--soft);border:1px solid var(--line);border-radius:4px;min-width:160px}.hbar i{position:absolute;inset:0 auto 0 0;background:var(--navy);border-radius:3px;opacity:.85}.hbar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fn)}.hbar span{position:absolute;right:6px;top:0;font-size:11px;font-weight:600;color:#fff;mix-blend-mode:difference}
+.note{background:var(--soft);border-radius:8px;padding:8px 12px;font-size:12.5px;color:var(--muted)}.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}.callout{border:1px solid var(--line);border-left:4px solid var(--fn);border-radius:8px;padding:8px 12px;font-size:12.5px}.callout b{display:block;font-size:14px}
 .sp{flex:1}.conn{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .conn input,.conn select{background:#26345a;border:1px solid #4a5a82;color:#fff;border-radius:7px;padding:4px 8px;font-size:12.5px;max-width:260px}
 .conn input{width:180px;font-family:var(--mono);font-size:11.5px}.dot{width:8px;height:8px;border-radius:50%;background:#7a849c}.dot.ok{background:#3ddc84}.dot.bad{background:#ff5d5d}
@@ -51,12 +55,13 @@ h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-w
 .photo .fail{position:absolute;inset:0;display:grid;place-items:center;color:#c9d3ea;font-size:13px;text-align:center;padding:20px}
 .box{position:absolute;border:2px solid;border-radius:2px;cursor:pointer;transition:box-shadow .15s}
 .box.ref{border-style:solid}.box.pred{border-style:dashed}.box.TP{border-color:var(--tp);background:#1f7a4618}.box.FN{border-color:var(--fn);background:#c62f2f22}.box.FP{border-color:var(--fp);background:#d9770622}
+.box.ATT{border-color:#ea580c;border-style:dotted;background:#ea580c14}.box.ATT .lb{background:#ea580c}.irow .s.ATT{color:#ea580c}
 .box.on{box-shadow:0 0 0 3px var(--hl),0 0 18px var(--hl);z-index:5}.box .lb{position:absolute;left:-2px;bottom:100%;color:#fff;font-size:10.5px;font-weight:600;padding:0 5px;border-radius:3px 3px 3px 0;white-space:nowrap}
 .box.TP .lb{background:var(--tp)}.box.FN .lb{background:var(--fn)}.box.FP .lb{background:var(--fp)}.box.low .lb{bottom:auto;top:100%;border-radius:0 3px 3px 3px}
 .dim .box:not(.on){opacity:.35}
 .sh{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;gap:8px;flex-wrap:wrap}.sh b{font-size:14px}
 .ilist{margin-top:10px;display:grid;gap:4px}.irow{display:grid;grid-template-columns:34px 62px 1fr auto;gap:8px;align-items:center;padding:5px 8px;border-radius:7px;border:1px solid var(--line);cursor:pointer;font-size:12.5px}
-.irow:hover{background:var(--soft)}.irow.on{background:#fff7d6;border-color:var(--hl)}.irow .s{font-weight:600}.irow .s.TP{color:var(--tp)}.irow .s.FN{color:var(--fn)}.irow .s.FP{color:var(--fp)}
+.irow[hidden]{display:none}.irow:hover{background:var(--soft)}.irow.on{background:#fff7d6;border-color:var(--hl)}.irow .s{font-weight:600}.irow .s.TP{color:var(--tp)}.irow .s.FN{color:var(--fn)}.irow .s.FP{color:var(--fp)}
 .irow .ids{font-family:var(--mono);font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .relstate{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.rs{border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-size:12px}.rs.bad{border-color:#f0b6b0;background:var(--fn-s)}
 .empty{color:var(--muted);font-size:13px;padding:6px 0}
@@ -64,7 +69,7 @@ h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-w
 </style>
 <header class="top">
   <span class="logo">R</span><b>생활도로 VLM</b>
-  <a href="app.html">← F1~F5 · T2</a><span class="tab">개별 관계 평가</span>
+  <a href="app.html">← F1~F5 · T2</a><span class="htabs"><button id="tabInst" class="on">12장 개별 평가</button><button id="tabExp">추가 검증 실험</button></span>
   <span class="sp"></span>
   <span class="conn"><span class="dot" id="dot"></span><input id="api" value="http://127.0.0.1:8890" aria-label="API 주소" spellcheck="false"><button id="connect">연결</button>
   <select id="a" aria-label="Run A"></select><span class="vs">vs</span><select id="b" aria-label="Run B"></select><button id="compare">비교</button></span>
@@ -75,6 +80,7 @@ h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-w
   <section class="card" id="relcard" hidden></section>
   <section class="card" id="slicecard" hidden></section>
   <section class="card" id="scenecard" hidden></section>
+  <section class="card exp" id="expcard" hidden></section>
 </main>
 <script>
 const $=x=>document.getElementById(x),h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
@@ -90,18 +96,19 @@ const RS={'new imported first-response real v1.1 run required':'새 독립 Test 
  'manifest, reference freeze, prompt, decoding or quantization differs':'입력 목록·정답 고정본·프롬프트·디코딩·양자화 중 다른 게 있어요',
  'same model checkpoint; not a between-model comparison':'같은 모델 체크포인트라 모델 간 비교가 아니에요',
  incomplete_core_state_review:'핵심 상태 검수 미완료',incomplete_instance_review:'개별 근거 검수 미완료',all_core_relations_need_positive_support:'정답 근거가 0개인 관계가 있음',
- instance_not_reviewed:'개별 근거 미검수',indeterminate_reference:'정답이 U라 개별 평가 제외'};
-const rs=s=>{s=String(s??'');if(RS[s])return RS[s];if(s.startsWith('freeze/manifest verification failed'))return '입력 목록·정답 고정본 검증 실패';if(s.startsWith('HTTP 404'))return '이 API에 개별 관계 평가가 없어요 (서버 버전 확인)';return s};
+ instance_not_reviewed:'개별 근거 미검수','diagnostic runs (not frozen): side-by-side partial evaluation, not an official comparison':'봉인 없는 부분 평가 Run이라 나란히 보기만 가능해요','not frozen: partial evaluation, not an official comparison':'봉인 없음 · 부분 평가 (공식 비교 아님)',indeterminate_reference:'정답이 U라 개별 평가 제외'};
+const rs=s=>{s=String(s??'');if(RS[s])return RS[s];if(s.startsWith('freeze/manifest verification failed'))return '입력 목록·정답 고정본 검증 실패';if(s.startsWith('diagnostic input/catalog mismatch'))return '입력 사진 해시가 카탈로그와 달라요';if(s.startsWith('HTTP 404'))return '이 API에 개별 관계 평가가 없어요 (서버 버전 확인)';return s};
 let root='',data=null,slice='category',relOn={R1:true,R2:true,R3:true},sceneId=null,sel=null;
 const qs=new URLSearchParams(location.search);if(qs.get('api'))$('api').value=qs.get('api');
 async function get(p){const r=await fetch(root+p,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 const nameOf=x=>x?.model?.model_id||x?.label||x?.run_id;
 function gate(cls,title,lines,sub){const g=$('gate');g.className='card banner '+(cls||'');g.innerHTML=`<b>${esc(title)}</b>${sub?`<div class="small muted">${sub}</div>`:''}${lines?.length?'<ul>'+lines.map(l=>`<li>${esc(rs(l))}</li>`).join('')+'</ul>':''}`}
 function scoreCard(x,tag){const s=x.summary,c=h('div','card score');
-  c.innerHTML=`<div class="sh"><span class="pill ${tag==='A'?'na':'na'}">Run ${tag}</span><span class="pill ${x.scope==='test'?'ok':'warn'}">${x.scope==='test'?'독립 Test':x.scope==='dev'?'Dev 진단':'범위 없음'}</span></div>
+  c.innerHTML=`<div class="sh"><span class="pill ${tag==='A'?'na':'na'}">Run ${tag}</span><span class="pill ${x.scope==='test'?'ok':'warn'}">${x.scope==='test'?'독립 Test':x.scope==='dev'?'Dev 진단':x.scope==='diagnostic'?'부분 평가 · 신규 12장':'범위 없음'}</span></div>
   <div class="model">${esc(nameOf(x))}</div><div class="id">${esc(x.run_id)}</div>
   <div class="big ${s?.composite_score==null?'na':''}">${num(s?.composite_score)}<span class="small muted" style="font-weight:400"> / 100 종합</span></div>`;
   if(!s){c.append(h('div','pill warn',esc(rs(x.reason)||'N/A')));return c}
+  if(x.status==='partial_diagnostic')c.append(h('div','small',`<span class="pill warn">공식 비교 아님</span> 장면 ${x.items?.length??0}개`));
   c.append(h('div','kv',`<span>상태 정확도<b>${pct(s.state_accuracy)}</b><span class="muted">${s.state_correct}/${s.state_n}</span></span><span>가중 F2 평균<b>${pct(s.weighted_macro_f2)}</b></span><span>Strict Pass<b>${s.strict_pass_n}/${s.strict_eligible_n}</b></span><span>요청<b>${s.n_requests}</b></span>`));
   if(s.composite_blockers?.length)c.append(h('div','small','<span class="pill warn">종합 점수 미산출</span> '+s.composite_blockers.map(b=>esc(rs(b))).join(' · ')));
   return c}
@@ -134,9 +141,9 @@ function sceneCard(){const c=$('scenecard'),ids=[...new Set([...(data.base.items
   if(!ids.includes(sceneId)){sceneId=[...ids].sort((x,y)=>(errCount(data.base,y)+errCount(data.target,y))-(errCount(data.base,x)+errCount(data.target,x)))[0]}
   c.innerHTML=`<h2>장면별 오류 <small>장면 칩: A / B Strict 결과 · 누락·오검출 많은 순</small></h2>
   <div class="chips" id="schips"></div>
-  <div class="sh" style="margin-top:12px"><div class="legend"><span><i class="tag" style="background:var(--d)"></i>진행 공간 D</span><span><i class="tag TP"></i>검출</span><span><i class="tag FN"></i>누락</span><span><i class="tag FP"></i>오검출</span><span>실선 = 검수 정답 · 점선 = 모델 Box</span></div>
+  <div class="sh" style="margin-top:12px"><div class="legend"><span><i class="tag" style="background:var(--d)"></i>진행 공간 D</span><span><i class="tag TP"></i>검출</span><span><i class="tag FN"></i>누락</span><span><i class="tag FP"></i>오검출</span><span>실선 = 검수 정답 · 점선 = 모델 Box</span><span><i class="tag" style="background:#ea580c"></i>주의 대상 (채점 제외)</span></div>
   <div class="relf">${['R1','R2','R3'].map(k=>`<button data-r="${k}" class="${relOn[k]?'on':''}">${k} ${REL[k]}</button>`).join('')}</div></div>
-  <div class="scenes" id="sgrid"></div><div class="small muted" style="margin-top:8px">Box를 누르거나 아래 줄을 누르면 양쪽 모델에서 같은 정답이 강조돼요. 채점은 Box IoU이며 Polygon IoU가 아니에요.</div>`;
+  <div class="scenes" id="sgrid"></div><div class="small muted" style="margin-top:8px">Box를 누르거나 아래 줄을 누르면 양쪽 모델에서 같은 정답이 강조돼요. IoU는 외접 Box 기준이에요. Polygon 일치도는 따로 산출하지 않아 미산출이에요. 여러 조각 Polygon은 조각마다 그려요.</div>`;
   const sc=$('schips');[...ids].sort((x,y)=>(errCount(data.base,y)+errCount(data.target,y))-(errCount(data.base,x)+errCount(data.target,x))).forEach(i=>{const b=h('button','chip'+(i===sceneId?' on':''),`<span class="mono">${esc(i)}</span>${sceneMark(data.base,i)}${sceneMark(data.target,i)}`);b.onclick=()=>{sceneId=i;sel=null;sceneCard()};sc.append(b)});
   c.querySelectorAll('.relf button').forEach(x=>x.onclick=()=>{relOn[x.dataset.r]=!relOn[x.dataset.r];sceneCard()});
   $('sgrid').append(scenePanel(data.base,'A'),scenePanel(data.target,'B'));applySel();c.hidden=false}
@@ -151,30 +158,38 @@ function scenePanel(run,tag){const p=h('div',''),it=run.items?.find(i=>i.item_id
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 1 1');svg.setAttribute('preserveAspectRatio','none');
   const poly=(pts,col,fill,dash)=>{if(!pts?.length)return;const e=document.createElementNS('http://www.w3.org/2000/svg','polygon');e.setAttribute('points',pts.map(q=>q.join(',')).join(' '));e.setAttribute('fill',fill);e.setAttribute('stroke',col);e.setAttribute('stroke-width','2.5');e.setAttribute('vector-effect','non-scaling-stroke');if(dash)e.setAttribute('stroke-dasharray','6 4');svg.append(e)};
   poly(it.driving_area,'#3b82f6','#3b82f61a');ph.append(svg);
+  const att=Array.isArray(it.attention)?it.attention:[];
+  att.forEach((a,i)=>{(Array.isArray(a.parts)&&a.parts.length?a.parts.map(q=>q.polygon_xy_norm||q.points||q):a.polygon_xy_norm?[a.polygon_xy_norm]:[]).forEach(q=>poly(q,'#ea580c','#ea580c1a',true));
+    const e=boxEl(a,'ATT','att',`주의 ${a.id??i+1}`,`att:${a.id??i}`,(a.bbox_xyxy_norm||[0,1])[1]<.06);if(e){if(a.note)e.title=a.note;ph.append(e)}});
   const list=h('div','ilist'),states=h('div','relstate');
   for(const [rel,r] of Object.entries(it.relations)){
     const bad=r.state_match===false||r.fn||r.fp;states.append(h('span','rs'+(bad?' bad':''),`<b>${rel}</b> ${STATE[r.state_expected]||'–'} → ${STATE[r.state_predicted]||'–'} ${r.status==='computed'?`<span class="muted">· ${r.tp}/${r.n_gt}</span>`:`<span class="muted">· ${esc(rs(r.reason))}</span>`}`));
     if(!relOn[rel])continue;
     r.instances.forEach((v,i)=>{const key=v.reference?`${rel}:ref:${v.reference.id}`:`${tag}:${rel}:fp:${i}`,lbl=`${rel} ${ST[v.status]}`;
       const low=(v.reference||v.prediction)?.bbox_xyxy_norm?.[1]<.06;
-      if(v.reference){if(v.reference.polygon_xy_norm)poly(v.reference.polygon_xy_norm,{TP:'#1f7a46',FN:'#c62f2f'}[v.status],'none');const e=boxEl(v.reference,v.status,'ref',lbl,key,low);if(e)ph.append(e)}
+      if(v.reference){const pc={TP:'#1f7a46',FN:'#c62f2f'}[v.status],rp=v.reference;if(Array.isArray(rp.parts)&&rp.parts.length)rp.parts.forEach(q=>poly(q.polygon_xy_norm||q.points||q,pc,'none'));else if(rp.polygon_xy_norm&&rp.polygon_reviewed!==false)poly(rp.polygon_xy_norm,pc,'none');const e=boxEl(v.reference,v.status,'ref',lbl,key,low);if(e)ph.append(e)}
       if(v.prediction){const e=boxEl(v.prediction,v.status,'pred',v.reference?null:lbl,key,low);if(e)ph.append(e)}
       const row=h('div','irow',`<span class="mono">${rel}</span><span class="s ${v.status}">${ST[v.status]}</span><span>${esc(CAT[v.category]||v.category)} · ${esc(PROX_S[v.proximity]||v.proximity)}${v.weight&&v.weight!==1?` <span class="muted">×${v.weight}</span>`:''}<div class="ids">정답 ${esc(v.reference?.id??'–')} · 예측 ${esc(v.prediction?.id??'–')}</div></span><span class="mono">${v.iou!=null?'IoU '+v.iou.toFixed(2):''}</span>`);
       row.dataset.k=key;row.onclick=()=>{sel=sel===key?null:key;applySel()};list.append(row)})}
   ph.onclick=()=>{sel=null;applySel()};
+  att.forEach((a,i)=>{const row=h('div','irow',`<span class="mono">주의</span><span class="s ATT">채점 제외</span><span>${esc(a.note||'접지 미확정 등 판정 보류')}<div class="ids">${esc(a.id??'')}</div></span><span></span>`);row.dataset.k=`att:${a.id??i}`;row.onclick=()=>{sel=sel===row.dataset.k?null:row.dataset.k;applySel()};list.prepend(row)});
+  const ord={FP:0,TP:1,FN:2,ATT:-1},rowsArr=[...list.children].sort((x,y)=>ord[x.querySelector('.s').classList[1]]-ord[y.querySelector('.s').classList[1]]);list.replaceChildren(...rowsArr);
+  if(rowsArr.length>6){rowsArr.slice(6).forEach(r=>r.hidden=true);const more=h('button','chip',`근거 ${rowsArr.length-6}개 더 보기`);more.style.justifySelf='start';more.onclick=()=>{rowsArr.forEach(r=>r.hidden=false);more.remove()};list.append(more)}
   p.append(ph,states);if(!list.children.length)list.append(h('div','empty','표시할 근거가 없어요 (정답 근거 0개 또는 미검수).'));p.append(list);return p}
 function applySel(){document.querySelectorAll('.photo').forEach(ph=>ph.classList.toggle('dim',!!sel&&!!ph.querySelector(`[data-k="${CSS.escape(sel)}"]`)));
   document.querySelectorAll('[data-k]').forEach(e=>e.classList.toggle('on',e.dataset.k===sel))}
 async function connect(){try{root=$('api').value.trim().replace(/\/$/,'');const u=new URL(root);if(!['http:','https:'].includes(u.protocol))throw Error('http(s) 주소가 필요해요');
   $('dot').className='dot';gate('','연결 중…');const d=await get('/api/instances/runs');
-  const rows=d.runs.sort((a,b)=>Number(b.first_response_import)-Number(a.first_response_import)||(b.scope==='test')-(a.scope==='test'));
-  for(const id of ['a','b']){$(id).replaceChildren();for(const r of rows){const o=h('option','',esc(r.run_id+(r.scope?' · '+r.scope:' · 과거 Run')));o.value=r.run_id;$(id).append(o)}}
+  const rank=r=>(r.scope==='test'?3:r.scope==='diagnostic'?2:r.scope==='dev'?1:0)+(r.first_response_import?.5:0);const rows=d.runs.sort((a,b)=>rank(b)-rank(a)||String(a.run_id).localeCompare(String(b.run_id)));
+  for(const id of ['a','b']){$(id).replaceChildren();for(const r of rows){const o=h('option','',esc(r.run_id+({test:' · 독립 Test',diagnostic:' · 부분 평가',dev:' · Dev'}[r.scope]||' · 과거 Run')));o.value=r.run_id;$(id).append(o)}}
+  loadExp();
   if(rows.length>1)$('b').selectedIndex=1;$('dot').className='dot ok';
   gate('',`연결됨 · Run ${rows.length}개`,null,'상단에서 Run A와 B를 고르고 <b>비교</b>를 누르세요.');if(qs.get('a'))$('a').value=qs.get('a');if(qs.get('b'))$('b').value=qs.get('b');if(qs.get('a')&&qs.get('b'))compare()
 }catch(e){$('dot').className='dot bad';gate('warn','API에 연결하지 못했어요',[e.message],`<span class="mono">${esc(root)}</span> · SSH 터널(8890)이나 서버 주소를 확인해주세요.`)}}
 async function compare(){try{const a=$('a').value,b=$('b').value;if(!a||!b)throw Error('Run 두 개가 필요해요');gate('','비교 중…');
   data=await get('/api/instances/compare?base='+encodeURIComponent(a)+'&target='+encodeURIComponent(b));
   if(data.comparable)gate('ok','동일 독립 Test 비교',null,'같은 입력·정답 고정본·프롬프트·디코딩 조건에서 모델만 다른 공식 비교예요.');
+  else if([data.base?.status,data.target?.status].includes('partial_diagnostic'))gate('warn','부분 평가 · 공식 비교 아님',data.reasons,'같은 신규 12장을 두 모델이 첫 응답으로 푼 결과예요. 정답 봉인 전이라 나란히 보기만 하고 점수 차이는 표시하지 않아요.');
   else gate('warn','공식 비교 불가 · 진단으로만 보세요',data.reasons,'점수 차이를 표시하지 않아요.');
   const s=$('scores');s.replaceChildren(scoreCard(data.base,'A'));
   const dl=h('div','card delta'+(data.comparable&&data.score_delta!=null?(data.score_delta>=0?' up':' down'):''));
@@ -183,6 +198,37 @@ async function compare(){try{const a=$('a').value,b=$('b').value;if(!a||!b)throw
   if(data.base.summary||data.target.summary){relCard();sliceCard()}else{$('relcard').hidden=true;$('slicecard').hidden=true}
   sel=null;sceneCard()
 }catch(e){gate('warn','비교하지 못했어요',[e.message])}}
+let exp=null,view='inst';
+function setView(v){view=v;$('tabInst').classList.toggle('on',v==='inst');$('tabExp').classList.toggle('on',v==='exp');
+  for(const id of ['gate','scores','relcard','slicecard','scenecard'])$(id).style.display=v==='inst'?'':'none';
+  for(const id of ['a','b','compare'])$(id).style.display=v==='inst'?'':'none';document.querySelector('.conn .vs').style.display=v==='inst'?'':'none';
+  $('expcard').hidden=v!=='exp';if(v==='exp')renderExp()}
+$('tabInst').onclick=()=>setView('inst');$('tabExp').onclick=()=>setView('exp');
+async function loadExp(){try{const l=await get('/api/experiments');const id=(l.experiments||[])[0]?.experiment_id;exp=id?await get('/api/experiments/'+encodeURIComponent(id)):{missing:true}}catch(e){exp={error:e.message}}if(view==='exp')renderExp()}
+function renderExp(){const c=$('expcard');
+  if(!exp){c.innerHTML='<h2>추가 검증 실험</h2><div class="empty">API에 연결하면 불러와요.</div>';return}
+  if(exp.error||exp.missing){c.innerHTML=`<h2>추가 검증 실험</h2><div class="empty">${exp.error?'이 API에 추가 실험 결과가 없어요 ('+esc(rs(exp.error))+')':'등록된 추가 실험이 없어요.'}</div>`;return}
+  const m=exp.metrics,P=m.photos,T=m.transfer,MD={a:'Gemma 4 E4B',b:'Gemma 3 4B'},total=P.relations,base=P.always_P_hits;
+  const COND={baseline:'기존',revised:'수정 첫 응답',retry:'실패 시 1회 재시도'};
+  const allP=r=>['R1','R2','R3'].filter(k=>{const cf=r.confusion?.[k]||{};const t=Object.values(cf).reduce((a,b)=>a+b,0);return t&&Object.entries(cf).filter(([x])=>x.endsWith('>P')).reduce((a,[,v])=>a+v,0)===t});
+  let rows='';for(const md of ['a','b'])for(const cd of ['baseline','revised','retry']){const r=P.runs[md+'_'+cd];if(!r)continue;const ap=allP(r);
+    rows+=`<tr class="${cd==='revised'?'def':''}"><td><b>${md.toUpperCase()}</b> ${MD[md]}</td><td>${COND[cd]}</td><td class="num">${r.raw_valid} → ${r.normalized_valid} <span class="muted">/ ${P.n}</span></td><td class="num">${r.strict}</td>
+    <td><div class="hbar" title="빨간 선 = 항상 '있음' 기준선 ${base}"><i style="width:${r.hits/total*100}%"></i><b style="left:${base/total*100}%"></b></div><div class="num" style="margin-top:2px">${r.hits} (${(r.hits/total*100).toFixed(1)}%)</div></td>
+    <td class="num">${r.R1} / ${r.R2} / ${r.R3}</td><td>${ap.length?`<span class="pill bad">${ap.join('·')} 전부 '있음'</span>`:''}${r.example_coordinate?` <span class="pill warn">예시 좌표 ${r.example_coordinate}장</span>`:''}</td></tr>`}
+  const ar=P.runs.a_revised,br=P.runs.b_revised,tr=(k,lbl)=>{const v=T[k];if(!v)return '';return `<tr class="${k==='single1'?'def':''}"><td>${lbl}</td><td class="num">${v.selected}/${T.n}</td><td class="num">${v.multiple_hit}/${T.multiple}</td><td class="num">${v.raw_hit}/${T.n}</td><td class="num"><b>${v.normalized_hit}/${T.n}</b></td><td class="num">${v.joint}/${T.n}</td><td class="num">${v.mean_iou.toFixed(3)}</td></tr>`};
+  const pct1=(a,b)=>(a/b*100).toFixed(1)+'%',ci=x=>`${(x.mean*100).toFixed(0)}%p (95% ${(x.lo*100).toFixed(0)}~${(x.hi*100).toFixed(0)})`;
+  c.innerHTML=`<h2>추가 검증 실험 <span class="pill warn">진단 · 사전 봉인 공식 Test 아님</span></h2>
+  <div class="note">12장 개별 평가·Track 2 expansion20과 <b>평가 대상·조건이 달라 합산·비교하지 않아요.</b> PM 집계 값을 그대로 표시 · 출처 <span class="mono">${esc(exp.source?.path||'')}@${esc((exp.source?.commit||'').slice(0,7))}</span></div>
+  <h2 style="margin-top:18px">Track 1 · 사진 ${P.n}장 · 관계 ${total}개 <small>보류 ${P.held}장 제외 · 노란 줄 = 기본 조건</small></h2>
+  <div style="overflow-x:auto"><table class="tbl"><tr><th>모델</th><th>조건</th><th>형식 원문 → 정리 후</th><th>원문 엄격 정답</th><th>관계 일치 <span style="color:var(--fn)">│</span> = 항상 '있음' ${base}</th><th>R1 / R2 / R3</th><th></th></tr>${rows}</table></div>
+  <div class="callouts"><div class="callout"><b>수정 첫 응답은 두 모델 모두 기준선 이하</b>항상 '있음'으로 답해도 ${base}/${total} (${pct1(base,total)}). 수정 첫 응답 A ${ar.hits}, B ${br.hits}</div>
+  <div class="callout"><b>R1 '없음'·'불확실'을 전부 놓침</b>정답 '없음' ${P.truth.R1.A}장 · '불확실' ${P.truth.R1.U}장을 두 모델 모두 '있음'으로 답함</div>
+  <div class="callout" style="border-left-color:var(--fp)"><b>B에서 예시와 동일한 좌표 관찰</b>프롬프트 예시와 같은 Box가 첫 응답 ${br.example_coordinate}장 · 재시도 후 ${P.runs.b_retry?.example_coordinate??'–'}장</div></div>
+  <h2 style="margin-top:22px">Track 2 · 다른 도로 환경 사고 ${T.incidents}건 · ${T.n}시점 <small>수정 첫 응답 · 위치 성공 = IoU ≥ 0.5 · 노란 줄 = 기본 입력</small></h2>
+  <div style="overflow-x:auto"><table class="tbl"><tr><th>입력</th><th>대상 선택</th><th>복수 후보일 때</th><th>원문 위치</th><th>정리 후 위치</th><th>선택+위치</th><th>평균 IoU</th></tr>${tr('single1','단일 프레임')}${tr('history1','연속 프레임')}</table></div>
+  <div class="callouts"><div class="callout" style="border-left-color:var(--warn)"><b>선택률만으론 판단 불가</b>후보가 1명인 시점이 ${T.n-T.multiple}/${T.n}. 무작위 기대 ${(T.random*100).toFixed(1)}% · 가장 아래 Box ${T.bottom}/${T.n} · 가장 큰 Box ${T.area}/${T.n}</div>
+  <div class="callout"><b>연속 프레임이면 위치 0</b>사고별 위치 성공 단일 ${(T.single1.incident_location.mean*100).toFixed(0)}% vs 연속 ${(T.history1.incident_location.mean*100).toFixed(0)}% · 차이 ${ci(T.history_minus_single1)}</div>
+  <div class="callout" style="border-left-color:var(--line2)"><b>expansion20 15/20은 별도 Run</b>운영 Track 2 Run이라 이 표에 더하지 않아요. <a href="app.html">F1~F5 · T2 화면</a>에서 확인</div></div>`}
 $('connect').onclick=connect;$('compare').onclick=compare;connect();
 </script>
 </html>

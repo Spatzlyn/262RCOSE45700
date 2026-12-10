@@ -1,6 +1,9 @@
-# build context is the repo root; only backend/ is needed
+# build context is the repo root; only these paths are needed by backend/Dockerfile
 *
 !backend
+!ai_model/track1/*.py
+!data_v11/instance_review_template.html
+!data_v11/track2_review_template.html
 backend/store/results
 **/__pycache__
 **/.pytest_cache
