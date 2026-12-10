@@ -1,0 +1,21 @@
+﻿part,metric,balanced,n,mean,lo,hi
+base50,a_compact,0.38624,49,0.80272,0.73469,0.86395
+base50,a_compact minus always_P,,49,-0.0068,-0.02041,0.0
+base50,a_zoom,0.44444,49,0.81633,0.7551,0.87755
+base50,a_zoom minus always_P,,49,0.0068,0.0,0.02041
+base50,a_zoom minus a_compact,,49,0.01361,0.0,0.03401
+base50,b_compact,0.42692,49,0.51701,0.46259,0.57143
+base50,b_compact minus always_P,,49,-0.29252,-0.35374,-0.23129
+base50,b_zoom,0.37809,49,0.53741,0.47619,0.59184
+base50,b_zoom minus always_P,,49,-0.27211,-0.33333,-0.20408
+base50,b_zoom minus b_compact,,49,0.02041,-0.02721,0.06122
+contrast50,a_compact,0.46667,50,0.7,0.62667,0.77333
+contrast50,a_compact minus always_P,,50,0.02,0.0,0.05333
+contrast50,a_zoom,0.46463,50,0.7,0.62667,0.77333
+contrast50,a_zoom minus always_P,,50,0.02,0.0,0.05333
+contrast50,a_zoom minus a_compact,,50,0.0,-0.02,0.02
+contrast50,b_compact,0.30442,50,0.45333,0.39333,0.50667
+contrast50,b_compact minus always_P,,50,-0.22667,-0.3,-0.15333
+contrast50,b_zoom,0.43939,50,0.48667,0.43333,0.54
+contrast50,b_zoom minus always_P,,50,-0.19333,-0.26,-0.12
+contrast50,b_zoom minus b_compact,,50,0.03333,-0.01333,0.08
