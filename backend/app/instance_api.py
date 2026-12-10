@@ -27,14 +27,24 @@ def evaluate(run_id):
     dv = meta.get("data_version") or {}
     scope = dv.get("scope")
     ids = [q["item_id"] for q in store.requests(run_id)]
-    if scope not in ("dev", "test"):
+    if scope not in ("dev", "test", "diagnostic"):
         return {**base, "reason": "scope missing"}
-    try:
-        expected = manifest(meta["split_version"], scope, ids if scope == "dev" else None)
-        if ids != [i["item_id"] for i in expected["items"]] or canonical_hash(expected) != dv.get("manifest_sha256"):
-            raise ValueError("request manifest mismatch")
-    except (ValueError, KeyError, FileNotFoundError) as exc:
-        return {**base, "scope": scope, "reason": f"freeze/manifest verification failed: {exc}"}
+    if scope == "diagnostic":
+        # Not frozen (PM decision 12/10): scored against the current Reviewed references for display and error
+        # analysis only. Inputs are checked against the catalog image hashes; never comparable.
+        catalog = store.items()
+        pred_check = store.predictions(run_id)
+        bad = [i for i in ids if i not in catalog or (pred_check.get(i) or {}).get("input_sha256")
+               not in (None, catalog[i].get("image_sha256"))]
+        if bad:
+            return {**base, "scope": scope, "reason": f"diagnostic input/catalog mismatch: {bad[:3]}"}
+    else:
+        try:
+            expected = manifest(meta["split_version"], scope, ids if scope == "dev" else None)
+            if ids != [i["item_id"] for i in expected["items"]] or canonical_hash(expected) != dv.get("manifest_sha256"):
+                raise ValueError("request manifest mismatch")
+        except (ValueError, KeyError, FileNotFoundError) as exc:
+            return {**base, "scope": scope, "reason": f"freeze/manifest verification failed: {exc}"}
     refs = store.references(VERSION)
     pred = store.predictions(run_id)
     rows = []
@@ -45,6 +55,14 @@ def evaluate(run_id):
                    annotation_status=ref.get("annotation_status", "Missing"))
         rows.append(row)
     summary = summarize(rows)
+    if scope == "diagnostic":
+        return {**base, "scope": scope, "status": "partial_diagnostic",
+                "reason": "not frozen: partial evaluation, not an official comparison",
+                "summary": summary, "items": rows, "comparable_test": False,
+                "comparison_contract": {"manifest_sha256": dv.get("manifest_sha256"), "freeze_hash": None,
+                                        "prompt": meta.get("prompt"), "decoding": meta.get("decoding"),
+                                        "quantization": (meta.get("model") or {}).get("quantization"),
+                                        "metric_version": METRIC_VERSION}}
     return {**base, "scope": scope, "status": "computed" if summary["composite_score"] is not None else "partial",
             "summary": summary, "items": rows, "comparable_test": scope=="test" and summary["composite_score"] is not None,
             "comparison_contract": {"manifest_sha256": dv.get("manifest_sha256"),
@@ -78,6 +96,8 @@ def compare(base: str, target: str):
     reasons = []
     if base == target:
         reasons.append("select two different runs")
+    if "diagnostic" in (a.get("scope"), b.get("scope")):
+        reasons.append("diagnostic runs (not frozen): side-by-side partial evaluation, not an official comparison")
     if not a["comparable_test"] or not b["comparable_test"]:
         reasons.append("both runs require the same completed frozen Test scope")
     if a.get("comparison_contract") != b.get("comparison_contract"):
