@@ -168,6 +168,8 @@ function scenePanel(run,tag){const p=h('div',''),it=run.items?.find(i=>i.item_id
       const row=h('div','irow',`<span class="mono">${rel}</span><span class="s ${v.status}">${ST[v.status]}</span><span>${esc(CAT[v.category]||v.category)} · ${esc(PROX_S[v.proximity]||v.proximity)}${v.weight&&v.weight!==1?` <span class="muted">×${v.weight}</span>`:''}<div class="ids">정답 ${esc(v.reference?.id??'–')} · 예측 ${esc(v.prediction?.id??'–')}</div></span><span class="mono">${v.iou!=null?'IoU '+v.iou.toFixed(2):''}</span>`);
       row.dataset.k=key;row.onclick=()=>{sel=sel===key?null:key;applySel()};list.append(row)})}
   ph.onclick=()=>{sel=null;applySel()};
+  const ord={FP:0,TP:1,FN:2},rowsArr=[...list.children].sort((x,y)=>ord[x.querySelector('.s').classList[1]]-ord[y.querySelector('.s').classList[1]]);list.replaceChildren(...rowsArr);
+  if(rowsArr.length>6){rowsArr.slice(6).forEach(r=>r.hidden=true);const more=h('button','chip',`근거 ${rowsArr.length-6}개 더 보기`);more.style.justifySelf='start';more.onclick=()=>{rowsArr.forEach(r=>r.hidden=false);more.remove()};list.append(more)}
   p.append(ph,states);if(!list.children.length)list.append(h('div','empty','표시할 근거가 없어요 (정답 근거 0개 또는 미검수).'));p.append(list);return p}
 function applySel(){document.querySelectorAll('.photo').forEach(ph=>ph.classList.toggle('dim',!!sel&&!!ph.querySelector(`[data-k="${CSS.escape(sel)}"]`)));
   document.querySelectorAll('[data-k]').forEach(e=>e.classList.toggle('on',e.dataset.k===sel))}
