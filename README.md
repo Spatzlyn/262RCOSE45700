@@ -1,5 +1,7 @@
 # Team 1 · 한국 생활도로 VLM 평가 벤치마크
 
+> [12/10 추가 실험 최종 결과와 담당별 인계](benchmark_expand/validation/FINAL_1210.md) · 사진 104장과 사고 5건 12시점 검산 완료. [집계 JSON](benchmark_expand/validation/final_metrics.json) · [재현 코드](benchmark_expand/validation/audit_final.py). 아래 과거 진행 기록보다 우선합니다.
+
 > [12/10 신규 Test 12장 합의 GT 및 백엔드 인계](docs/final/2026-12-10/box12/AGREED.md) · 상태 36개, 위치 평가 대상 32개. 아래 개별 근거 미합의 표시는 이전 기록입니다.
 
 > [12/10 Track 2 검토 확정 및 실행 순서](docs/final/2026-12-06/TRACK2_CONFIRMED_1210.md) · 8개 영상 20시점. 아래 이전 후보 수보다 우선한다.
