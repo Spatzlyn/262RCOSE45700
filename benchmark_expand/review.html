@@ -1,0 +1,42 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team 1 · 생활도로 검토</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1440px;padding:18px;font:16px/1.55 system-ui,sans-serif;background:#f5f7fb;color:#172c48}header{border-top:6px solid #ffdc18;padding:14px;background:white}h2{margin:0}button,input,select,textarea{font:inherit;padding:7px;border:1px solid #a0aec0;border-radius:6px;background:white;max-width:100%}button{cursor:pointer}button.on,.primary{background:#153252;color:white}nav{display:flex;gap:4px;flex-wrap:wrap;margin:12px 0}main{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:14px}section{padding:12px;background:white;border-radius:10px}canvas{width:100%;display:block;background:#111}#view{overflow:auto;max-height:76vh}textarea{width:100%;min-height:68px}label{display:inline-block;margin:4px}small{color:#496079}#status{color:#97530b}pre{white-space:pre-wrap;font:inherit}summary{cursor:pointer}#objects button{font-size:13px;margin:2px}a{color:#14549a}@media(max-width:850px){main{display:block}body{padding:7px}}
+</style>
+<header><small>TEAM 1　 /　AI HUB 71784　 /　내부 검토</small><h2 id="title"></h2>
+검토자 <input id="name" placeholder="이름 또는 검토자 ID"> <button class="primary" id="save">전체 JSON 저장</button> <label>이어서 열기 <input type="file" id="load" accept=".json"></label>
+<div id="status">미완성 상태도 저장할 수 있습니다. 창을 닫기 전 파일을 내려받으세요.</div></header>
+<nav id="tabs"></nav>
+<main><section><button id="prev">← 이전</button> <button id="next">다음 →</button>
+<label><input type="checkbox" id="boxes">원천 박스·번호</label><label><input type="checkbox" id="poly">원천 윤곽</label><label>확대 <input id="zoom" type="range" min="100" max="300" value="100"></label>
+<div id="view"><canvas id="photo"></canvas></div><small id="ident"></small>
+<details open><summary>판정 기준</summary>
+<p>보이는 도로를 따라 전진한다고 가정합니다. D는 도로 경계와 진행 방향으로 정하며 주차 차량을 피해서 좁히지 않습니다. 먼저 원본을 보고 필요할 때만 원천 표시를 켜세요.</p>
+<p>R1은 발·바퀴 등 실제 접지가 D 안에 있는 사람·차량·장애물이 하나라도 있으면 P입니다. 박스가 겹친다는 이유만으로 P를 주지 않습니다.</p>
+<p>R2는 D로 실제 이어진 골목·출입구·주차 연결부가 보이면 P입니다. 이용자가 없어도 가능합니다.</p>
+<p>R3는 전방 도로 연장부나 측방 진입 가능 공간 중 하나라도 물리적으로 가려지면 P입니다. 야간이나 흐린 화질만으로 가림을 확정하지 않습니다.</p>
+<p>A는 충분히 관찰했을 때 해당 요소가 없는 경우, U는 장면 자체의 근거가 불충분한 경우입니다. 검토를 못 마쳤으면 빈칸이나 보류를 사용합니다.</p></details>
+</section><section><pre id="prior"></pre><div id="relations"></div>
+<div id="evidence"><p>R1 원천 근거 후보 · 선택 사항</p><div id="objects"></div><small>번호 클릭으로 선택·해제합니다. 누락된 대상이나 경계는 아래 메모에 적어 주세요. 이 목록만으로 전수 검수가 확정되지 않습니다.</small></div>
+<p>원천 표시 품질 <select id="qc"><option value="">미확인</option><option value="ok">확인 범위에서 이상 없음</option><option value="issue">누락·중복·윤곽 등 수정 필요</option></select></p>
+<textarea id="note" placeholder="경계 위치, U의 근거, 제외·수정 사유, 합의 근거 등"></textarea>
+<p>장면 처리 <select id="decision"><option value="pending">작성 중</option><option value="keep">검토 완료 · 사용</option><option value="hold">보류</option><option value="exclude">제외 · 중복 또는 범위 밖</option></select></p>
+<div id="progress"></div><small>정답 승인 전 자료입니다. 자동 임시 저장은 브라우저에 따라 제한될 수 있습니다. 상단 JSON 저장을 사용하세요.</small></section></main>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id),rels=['R1','R2','R3'],qc=data[0].role==='source_only',final=!!data[0].prior,key='team1_'+data[0].id+'_'+data.length+'_'+final+'_'+(data[0].round||'');
+let i=0,answers={},image=new Image(),warning='';
+function row(){let d=data[i];return answers[d.id]??=d.seed?JSON.parse(JSON.stringify(d.seed)):{id:d.id,sha:d.sha,R1:'',R2:'',R3:'',ids:[],note:'',qc:'',decision:'pending'}}
+function pack(){return {stage:final?'resolution':qc?'source_check':'review',round:data[0].round||'',reviewer:$('name').value.trim(),answers,exported:new Date().toISOString()}}
+function restore(p){if(!p.answers||p.stage!==pack().stage||p.round!==pack().round||!Object.entries(p.answers).every(([id,a])=>data.some(d=>d.id===id&&d.sha===a.sha)))throw Error('다른 묶음의 파일입니다');answers=p.answers;$('name').value=p.reviewer||''}
+try{const x=localStorage.getItem(key);if(x)restore(JSON.parse(x))}catch(e){warning='직접 JSON 저장 필요'}
+function ready(a){return a&&a.decision==='keep'&&(qc?!!a.qc:rels.every(k=>['P','A','U'].includes(a[k])))}
+function persist(){try{localStorage.setItem(key,JSON.stringify(pack()))}catch(e){warning='직접 JSON 저장 필요'}tabs()}
+function tabs(){$('tabs').replaceChildren();data.forEach((d,j)=>{let b=document.createElement('button'),a=answers[d.id];b.textContent=(j+1)+(ready(a)?' ✓':a?.decision==='hold'?' ?':a?.decision==='exclude'?' ×':'');b.className=j===i?'on':'';b.onclick=()=>show(j);$('tabs').append(b)});$('progress').textContent='사용 판정 '+data.filter(d=>ready(answers[d.id])).length+' / '+data.length+'　'+warning}
+function draw(){let d=data[i],c=$('photo'),g=c.getContext('2d');if(!image.naturalWidth)return;c.width=image.naturalWidth;c.height=image.naturalHeight;g.drawImage(image,0,0);let w=c.width,h=c.height;for(let o of d.objects){let sel=row().ids.includes(o.id);g.strokeStyle=sel?'#ffea00':'#00e9ff';g.lineWidth=sel?4:2;if($('poly').checked)for(let ring of o.rings){g.beginPath();ring.forEach(([x,y])=>g.lineTo(x*w,y*h));g.closePath();g.stroke()}if($('boxes').checked||sel){let [x,y,u,v]=o.box;g.strokeRect(x*w,y*h,(u-x)*w,(v-y)*h);g.font='bold 17px sans-serif';g.fillStyle='#102039';g.fillRect(x*w,Math.max(0,y*h-21),g.measureText(o.id).width+5,21);g.fillStyle=g.strokeStyle;g.fillText(o.id,x*w+2,Math.max(17,y*h-4))}}}
+function buttons(){$('objects').replaceChildren();for(let o of data[i].objects){let b=document.createElement('button');b.textContent=o.id+' '+o.category;b.className=row().ids.includes(o.id)?'on':'';b.onclick=()=>{let a=row();a.ids=a.ids.includes(o.id)?a.ids.filter(x=>x!==o.id):[...a.ids,o.id];buttons();draw();persist()};$('objects').append(b)}}
+function show(j){i=Math.max(0,Math.min(j,data.length-1));let d=data[i],a=row();$('title').textContent=(data[0].seed?'최종 검토':final?'차이 조정':qc?'원천 표본 점검':'공간 관계 검토')+' · '+(i+1)+' / '+data.length;$('ident').textContent=d.id;$('prior').textContent=d.prior||'';$('relations').replaceChildren();if(!qc)rels.forEach((k,j)=>{let p=document.createElement('p');p.textContent=k+' '+['진행 영역 점유','연결부','시야 가림'][j]+' ';let s=document.createElement('select');for(let [v,t] of [['','미판정'],['P','P 있음'],['A','A 없음'],['U','U 불확실']])s.add(new Option(t,v));s.value=a[k];s.onchange=()=>{a[k]=s.value;persist()};p.append(s);$('relations').append(p)});for(let k of ['qc','note','decision']){$(k).value=a[k];$(k).oninput=()=>{a[k]=$(k).value;persist()}}$('evidence').hidden=qc;buttons();tabs();image=new Image();image.onload=draw;image.src='data:image/jpeg;base64,'+d.image}
+$('prev').onclick=()=>show(i-1);$('next').onclick=()=>show(i+1);$('name').oninput=persist;for(let k of ['boxes','poly'])$(k).onchange=draw;$('zoom').oninput=()=>$('photo').style.width=$('zoom').value+'%';
+$('save').onclick=()=>{persist();let p=pack(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:'application/json'}));a.download=p.stage+'_'+data[0].role+'_'+(p.reviewer||'anonymous')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);$('status').textContent='다운로드 요청 완료. 파일 저장 여부를 확인하세요.'};
+$('load').onchange=async e=>{try{let p=JSON.parse(await e.target.files[0].text());if(confirm('현재 탭에 불러올까요? 기존 기록은 먼저 저장해 주세요.')){restore(p);show(0);persist()}}catch(err){alert(err.message)}e.target.value=''};
+show(0)
+</script></html>
