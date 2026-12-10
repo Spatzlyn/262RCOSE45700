@@ -13,6 +13,10 @@ for s in base50 contrast50; do
   if [[ -d "$O/$s/sealed" ]]; then bash benchmark_expand/run_sealed.sh "$O/$s/sealed";fi
 done
 "$PY" -m benchmark_expand.hundred metrics "$O"
+if grep -q '"attention"' "$O/human.json"; then
+  export PYTHONPATH="$(cat /data/aihub_71784/final_1210/extra_packages_path.txt)${PYTHONPATH:+:$PYTHONPATH}"
+  "$PY" -m benchmark_expand.attention "$O"
+fi
 "$PY" - "$O" <<'PY'
 from pathlib import Path
 import sys,zipfile
