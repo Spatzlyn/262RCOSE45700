@@ -47,6 +47,10 @@ from backend.app.track2_api import router as track2_router  # noqa: E402
 from backend.app.instance_api import router as instance_router  # noqa: E402
 
 app.include_router(track2_router)
+
+from backend.app.experiments_api import router as experiments_router  # noqa: E402
+
+app.include_router(experiments_router)
 app.include_router(instance_router)
 
 
