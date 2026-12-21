@@ -1,0 +1,204 @@
+{
+  "diagnostic_only": true,
+  "reference": "Draft isObjectA, event time ignored",
+  "response_policy": "valid_responses_collected_across_attempts",
+  "official_eligible": 0,
+  "n_raw_hashes_verified": 56,
+  "n_prediction_rows_verified": 28,
+  "n_rounded_time_risk": 11,
+  "n_selection_and_direct_box_overlap": 0,
+  "overall": {
+    "n": 28,
+    "selection": 16,
+    "largest": 23,
+    "lowest": 19,
+    "random_expected": 0.34489795918367344,
+    "direct_iou": {
+      "miou": 0.0,
+      "acc50": 0
+    },
+    "candidate_assisted_iou": {
+      "miou": 0.662984352062028,
+      "acc50": 19
+    },
+    "largest_candidate_iou": {
+      "miou": 0.8553320461775397,
+      "acc50": 24
+    },
+    "lowest_candidate_iou": {
+      "miou": 0.6785714285714286,
+      "acc50": 19
+    },
+    "norm_xyxy_iou": {
+      "miou": 0.04203617034709111,
+      "acc50": 0
+    },
+    "norm_yxyx_iou": {
+      "miou": 0.026616486754024248,
+      "acc50": 0
+    },
+    "random_candidate_expected_miou": 0.3816307223404672
+  },
+  "multi_candidate": {
+    "n": 23,
+    "selection": 11,
+    "largest": 18,
+    "lowest": 14,
+    "random_expected": 0.20248447204968945,
+    "direct_iou": {
+      "miou": 0.0,
+      "acc50": 0
+    },
+    "candidate_assisted_iou": {
+      "miou": 0.5897200807711644,
+      "acc50": 14
+    },
+    "largest_candidate_iou": {
+      "miou": 0.8238824909987439,
+      "acc50": 19
+    },
+    "lowest_candidate_iou": {
+      "miou": 0.6086956521739131,
+      "acc50": 14
+    },
+    "norm_xyxy_iou": {
+      "miou": 0.05117446824863266,
+      "acc50": 0
+    },
+    "norm_yxyx_iou": {
+      "miou": 0.032402679526638216,
+      "acc50": 0
+    },
+    "random_candidate_expected_miou": 0.24720261850143832
+  },
+  "by_clip": {
+    "bb_1_160630_pedestrian_223_24150": {
+      "n": 16,
+      "selection": 10,
+      "largest": 16,
+      "lowest": 13,
+      "random_expected": 0.18988095238095237,
+      "direct_iou": {
+        "miou": 0.0,
+        "acc50": 0
+      },
+      "candidate_assisted_iou": {
+        "miou": 0.6332526408450704,
+        "acc50": 10
+      },
+      "largest_candidate_iou": {
+        "miou": 1.0,
+        "acc50": 16
+      },
+      "lowest_candidate_iou": {
+        "miou": 0.8125,
+        "acc50": 13
+      },
+      "norm_xyxy_iou": {
+        "miou": 0.0674543391442775,
+        "acc50": 0
+      },
+      "norm_yxyx_iou": {
+        "miou": 0.03332273135664692,
+        "acc50": 0
+      },
+      "random_candidate_expected_miou": 0.19785836126977197
+    },
+    "bb_1_180227_pedestrian_123_016": {
+      "n": 7,
+      "selection": 1,
+      "largest": 2,
+      "lowest": 1,
+      "random_expected": 0.2312925170068027,
+      "direct_iou": {
+        "miou": 0.0,
+        "acc50": 0
+      },
+      "candidate_assisted_iou": {
+        "miou": 0.49021708631652233,
+        "acc50": 4
+      },
+      "largest_candidate_iou": {
+        "miou": 0.4213281847101586,
+        "acc50": 3
+      },
+      "lowest_candidate_iou": {
+        "miou": 0.14285714285714285,
+        "acc50": 1
+      },
+      "norm_xyxy_iou": {
+        "miou": 0.01396333477287301,
+        "acc50": 0
+      },
+      "norm_yxyx_iou": {
+        "miou": 0.03029970391518974,
+        "acc50": 0
+      },
+      "random_candidate_expected_miou": 0.35998949217381865
+    },
+    "bb_1_181002_pedestrian_192_110": {
+      "n": 3,
+      "selection": 3,
+      "largest": 3,
+      "lowest": 3,
+      "random_expected": 1.0,
+      "direct_iou": {
+        "miou": 0.0,
+        "acc50": 0
+      },
+      "candidate_assisted_iou": {
+        "miou": 1.0,
+        "acc50": 3
+      },
+      "largest_candidate_iou": {
+        "miou": 1.0,
+        "acc50": 3
+      },
+      "lowest_candidate_iou": {
+        "miou": 1.0,
+        "acc50": 3
+      },
+      "norm_xyxy_iou": {
+        "miou": 0.0,
+        "acc50": 0
+      },
+      "norm_yxyx_iou": {
+        "miou": 0.0,
+        "acc50": 0
+      },
+      "random_candidate_expected_miou": 1.0
+    },
+    "bb_1_190430_pedestrian_195_138": {
+      "n": 2,
+      "selection": 2,
+      "largest": 2,
+      "lowest": 2,
+      "random_expected": 1.0,
+      "direct_iou": {
+        "miou": 0.0,
+        "acc50": 0
+      },
+      "candidate_assisted_iou": {
+        "miou": 1.0,
+        "acc50": 2
+      },
+      "largest_candidate_iou": {
+        "miou": 1.0,
+        "acc50": 2
+      },
+      "lowest_candidate_iou": {
+        "miou": 1.0,
+        "acc50": 2
+      },
+      "norm_xyxy_iou": {
+        "miou": 0.0,
+        "acc50": 0
+      },
+      "norm_yxyx_iou": {
+        "miou": 0.0,
+        "acc50": 0
+      },
+      "random_candidate_expected_miou": 1.0
+    }
+  }
+}

@@ -1,0 +1,236 @@
+[
+  {
+    "run_id": "v11_a_e18f74ffcc",
+    "mode": "first_response",
+    "prompt": "prompt_v11_a",
+    "n_requests": 6,
+    "valid": 0,
+    "correct_fields": 0,
+    "reviewed_fields": 42,
+    "per_field": {
+      "R1": {
+        "correct": 0,
+        "n": 6
+      },
+      "R2": {
+        "correct": 0,
+        "n": 6
+      },
+      "R3": {
+        "correct": 0,
+        "n": 6
+      },
+      "connection_actor": {
+        "correct": 0,
+        "n": 6
+      },
+      "forward_occlusion": {
+        "correct": 0,
+        "n": 6
+      },
+      "lateral_occlusion": {
+        "correct": 0,
+        "n": 6
+      },
+      "bottleneck": {
+        "correct": 0,
+        "n": 6
+      }
+    }
+  },
+  {
+    "run_id": "v11_a_e18f74ffcc",
+    "mode": "fence_stripped_diagnostic",
+    "prompt": "prompt_v11_a",
+    "n_requests": 6,
+    "valid": 2,
+    "correct_fields": 8,
+    "reviewed_fields": 42,
+    "per_field": {
+      "R1": {
+        "correct": 1,
+        "n": 6
+      },
+      "R2": {
+        "correct": 2,
+        "n": 6
+      },
+      "R3": {
+        "correct": 1,
+        "n": 6
+      },
+      "connection_actor": {
+        "correct": 1,
+        "n": 6
+      },
+      "forward_occlusion": {
+        "correct": 1,
+        "n": 6
+      },
+      "lateral_occlusion": {
+        "correct": 1,
+        "n": 6
+      },
+      "bottleneck": {
+        "correct": 1,
+        "n": 6
+      }
+    }
+  },
+  {
+    "run_id": "v11_b_9895a83702",
+    "mode": "first_response",
+    "prompt": "prompt_v11_b",
+    "n_requests": 6,
+    "valid": 0,
+    "correct_fields": 0,
+    "reviewed_fields": 42,
+    "per_field": {
+      "R1": {
+        "correct": 0,
+        "n": 6
+      },
+      "R2": {
+        "correct": 0,
+        "n": 6
+      },
+      "R3": {
+        "correct": 0,
+        "n": 6
+      },
+      "connection_actor": {
+        "correct": 0,
+        "n": 6
+      },
+      "forward_occlusion": {
+        "correct": 0,
+        "n": 6
+      },
+      "lateral_occlusion": {
+        "correct": 0,
+        "n": 6
+      },
+      "bottleneck": {
+        "correct": 0,
+        "n": 6
+      }
+    }
+  },
+  {
+    "run_id": "v11_b_9895a83702",
+    "mode": "fence_stripped_diagnostic",
+    "prompt": "prompt_v11_b",
+    "n_requests": 6,
+    "valid": 2,
+    "correct_fields": 6,
+    "reviewed_fields": 42,
+    "per_field": {
+      "R1": {
+        "correct": 1,
+        "n": 6
+      },
+      "R2": {
+        "correct": 1,
+        "n": 6
+      },
+      "R3": {
+        "correct": 1,
+        "n": 6
+      },
+      "connection_actor": {
+        "correct": 0,
+        "n": 6
+      },
+      "forward_occlusion": {
+        "correct": 1,
+        "n": 6
+      },
+      "lateral_occlusion": {
+        "correct": 1,
+        "n": 6
+      },
+      "bottleneck": {
+        "correct": 1,
+        "n": 6
+      }
+    }
+  },
+  {
+    "run_id": "v11_a_rev6_pilot6",
+    "mode": "first_response",
+    "prompt": "prompt_v11_a_rev6",
+    "n_requests": 6,
+    "valid": 6,
+    "correct_fields": 23,
+    "reviewed_fields": 42,
+    "per_field": {
+      "R1": {
+        "correct": 4,
+        "n": 6
+      },
+      "R2": {
+        "correct": 2,
+        "n": 6
+      },
+      "R3": {
+        "correct": 3,
+        "n": 6
+      },
+      "connection_actor": {
+        "correct": 1,
+        "n": 6
+      },
+      "forward_occlusion": {
+        "correct": 4,
+        "n": 6
+      },
+      "lateral_occlusion": {
+        "correct": 4,
+        "n": 6
+      },
+      "bottleneck": {
+        "correct": 5,
+        "n": 6
+      }
+    }
+  },
+  {
+    "run_id": "v11_a_rev6_pilot6",
+    "mode": "fence_stripped_diagnostic",
+    "prompt": "prompt_v11_a_rev6",
+    "n_requests": 6,
+    "valid": 6,
+    "correct_fields": 23,
+    "reviewed_fields": 42,
+    "per_field": {
+      "R1": {
+        "correct": 4,
+        "n": 6
+      },
+      "R2": {
+        "correct": 2,
+        "n": 6
+      },
+      "R3": {
+        "correct": 3,
+        "n": 6
+      },
+      "connection_actor": {
+        "correct": 1,
+        "n": 6
+      },
+      "forward_occlusion": {
+        "correct": 4,
+        "n": 6
+      },
+      "lateral_occlusion": {
+        "correct": 4,
+        "n": 6
+      },
+      "bottleneck": {
+        "correct": 5,
+        "n": 6
+      }
+    }
+  }
+]

@@ -1,0 +1,25 @@
+﻿part,model,arm,mode,item,valid,actions,errors,expected,predicted,hits
+base50,a,zoom,experimental,ext_a47d45b1a5e454343811fb01,False,,invalid_box_or_class,PPP,PPP,3
+base50,b,zoom,experimental,ext_a1cf95385921471dddbaede1,False,omit_description unwrap,R1_inconsistent,APP,PPU,1
+base50,b,compact,experimental,ext_1a3f3652539e8cd85bc8391c,False,omit_description unwrap,invalid_box_or_class,UPP,PAU,0
+base50,b,zoom,experimental,ext_1a3f3652539e8cd85bc8391c,False,omit_description unwrap,R1_inconsistent,UPP,PAU,0
+base50,b,compact,experimental,ext_0037d0c1abf0652d4ddc087f,False,omit_description unwrap,invalid_box_or_class,PPP,PPU,2
+base50,b,zoom,experimental,ext_0037d0c1abf0652d4ddc087f,False,unparseable,unparseable,PPP,???,0
+base50,a,zoom,experimental,ext_43793f0de3a272365abf831e,False,,invalid_box_or_class,UPP,PPP,2
+base50,b,zoom,experimental,ext_43793f0de3a272365abf831e,False,omit_description unwrap,invalid_box_or_class,UPP,PPU,1
+base50,a,zoom,experimental,ext_39a937a0564e90dd366de26f,False,,invalid_box_or_class,UPP,PPP,2
+base50,b,zoom,experimental,ext_8ec89d5801bd34a81f9efe38,False,omit_description unwrap,invalid_box_or_class,APP,PPU,1
+base50,b,zoom,experimental,ext_e186d3a96ff68b6957bf4fe3,False,omit_description unwrap,invalid_box_or_class,PPP,PPU,2
+base50,b,zoom,experimental,ext_d08b21f69acfc271e3076d8c,False,omit_description unwrap,R1_inconsistent,UPP,PPU,1
+contrast50,b,zoom,experimental,ext_90a8081a5e54326810800dd0,False,omit_description unwrap,R1_inconsistent,PAA,PAU,2
+contrast50,b,compact,experimental,ext_1629c8d22edf7e73f3396206,False,omit_description unwrap,invalid_box_or_class,PUP,PPU,1
+contrast50,b,zoom,experimental,ext_1629c8d22edf7e73f3396206,False,omit_description unwrap,invalid_box_or_class,PUP,PPU,1
+contrast50,b,compact,experimental,ext_14727ac2bdc560ba06f61778,False,omit_description unwrap,invalid_box_or_class,PPP,PPU,2
+contrast50,b,compact,experimental,ext_135bd2e226dababe00ca6bf3,False,omit_description unwrap,invalid_box_or_class,APA,PPU,1
+contrast50,a,zoom,experimental,ext_1a135384c359d3a1a583b1d6,False,,invalid_box_or_class,APP,PPP,2
+contrast50,b,zoom,experimental,ext_e8f183674cbe51ee5a0afbe6,False,omit_description unwrap,invalid_box_or_class,PPA,PPU,2
+contrast50,a,zoom,experimental,ext_f4e87aa7b68e2f8032d66eef,False,,invalid_box_or_class,APA,PPP,1
+contrast50,b,zoom,experimental,ext_9d0b9ad5f79c6a6ebb3e2c27,False,omit_description unwrap,R1_inconsistent,APP,PPU,1
+contrast50,b,compact,experimental,ext_b041c7088828fc36e19d71d4,False,omit_description unwrap,invalid_box_or_class,UPP,PPU,1
+contrast50,b,zoom,experimental,ext_7120ed13963d59a403d2f620,False,unparseable,unparseable,APP,???,0
+contrast50,b,zoom,experimental,ext_e49ba26c7682d47d3ec1f3c1,False,omit_description unwrap,R1_inconsistent,APU,PPU,2

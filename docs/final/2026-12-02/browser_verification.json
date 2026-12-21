@@ -1,0 +1,9 @@
+{
+  "checks": [
+    "F1 actual v1.1 Rev6 Run",
+    "F2 report actual run with auxiliary metrics",
+    "F3 to F5 Pilot002 actual image and reviewed driving-area polygon",
+    "T2 28 times, explicit non-official flag, N/A, decision navigation"
+  ],
+  "errors": []
+}

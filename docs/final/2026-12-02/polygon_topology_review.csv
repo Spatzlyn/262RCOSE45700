@@ -1,0 +1,112 @@
+﻿item_id,object_id,source_class,coordinate_bounds_valid,topology_valid,topology_reason,review_status
+pilot_001,204911,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_001,204912,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_001,204913,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_001,204914,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_001,204915,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_001,204916,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_001,204917,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_001,204918,Adult,True,False,Ring Self-intersection,unreviewed_original
+pilot_001,204919,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_001,204920,Adult,True,True,Valid Geometry,unreviewed_original
+pilot_001,204921,car-b,True,False,Ring Self-intersection,unreviewed_original
+pilot_001,204922,Adult,True,True,Valid Geometry,unreviewed_original
+pilot_001,204923,Traffic Sign,True,True,Valid Geometry,unreviewed_original
+pilot_001,204924,Traffic Sign,True,True,Valid Geometry,unreviewed_original
+pilot_001,204925,Traffic Sign,True,True,Valid Geometry,unreviewed_original
+pilot_001,204926,Personal Mobility,True,True,Valid Geometry,unreviewed_original
+pilot_001,204927,Traffic Sign,True,True,Valid Geometry,unreviewed_original
+pilot_001,204928,Traffic Sign,True,True,Valid Geometry,unreviewed_original
+pilot_001,204929,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_002,16457,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_002,16458,car-b,True,False,Ring Self-intersection,unreviewed_original
+pilot_003,361821,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_003,361822,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_003,361823,TruckBus-b,True,True,Valid Geometry,unreviewed_original
+pilot_003,361824,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_003,361825,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_004,333737,Adult,True,True,Valid Geometry,unreviewed_original
+pilot_004,333738,Adult,True,True,Valid Geometry,unreviewed_original
+pilot_004,333739,Adult,True,True,Valid Geometry,unreviewed_original
+pilot_004,333740,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_004,333741,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_004,333742,Adult,True,False,Self-intersection,unreviewed_original
+pilot_004,333743,Traffic Sign,True,True,Valid Geometry,unreviewed_original
+pilot_004,333744,Traffic Sign,True,True,Valid Geometry,unreviewed_original
+pilot_004,333745,TruckBus-b,True,True,Valid Geometry,unreviewed_original
+pilot_004,333746,Adult,True,True,Valid Geometry,unreviewed_original
+pilot_004,333747,Adult,True,False,Ring Self-intersection,unreviewed_original
+pilot_005,259502,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_005,259503,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_005,259504,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_005,259505,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_006,132738,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_006,132739,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_006,132740,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_006,132741,Adult,True,True,Valid Geometry,unreviewed_original
+pilot_006,132742,Adult,True,True,Valid Geometry,unreviewed_original
+pilot_006,132743,Adult,True,True,Valid Geometry,unreviewed_original
+pilot_006,132744,Adult,True,True,Valid Geometry,unreviewed_original
+pilot_006,132745,Adult,True,True,Valid Geometry,unreviewed_original
+pilot_006,132746,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_006,132747,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_006,132748,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_006,132749,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_006,132750,car-b,True,True,Valid Geometry,unreviewed_original
+pilot_006,132751,TruckBus-b,True,True,Valid Geometry,unreviewed_original
+pilot_006,132752,Adult,True,True,Valid Geometry,unreviewed_original
+pilot_006,132753,Adult,True,False,Ring Self-intersection,unreviewed_original
+candidate_01009110,8434,Adult,True,True,Valid Geometry,unreviewed_original
+candidate_01009110,8435,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01009110,8436,Adult,True,False,Self-intersection,unreviewed_original
+candidate_01009110,8437,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01009110,8438,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01009110,8439,TruckBus-b,True,True,Valid Geometry,unreviewed_original
+candidate_01009110,8440,Personal Mobility,True,True,Valid Geometry,unreviewed_original
+candidate_01009110,8441,Speed bump,True,True,Valid Geometry,unreviewed_original
+candidate_01009110,8442,Speed bump,True,True,Valid Geometry,unreviewed_original
+candidate_01009110,8443,Traffic Sign,True,True,Valid Geometry,unreviewed_original
+candidate_01009110,8444,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01009110,8445,car-b,True,False,Ring Self-intersection,unreviewed_original
+candidate_01061246,424212,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01061246,424213,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01061246,424214,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01061246,424215,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01061246,424216,car-b,True,False,Ring Self-intersection,unreviewed_original
+candidate_01061246,424217,Adult,True,False,Self-intersection,unreviewed_original
+candidate_01036668,195823,Two-wheel Vehicle-b,True,False,Self-intersection,unreviewed_original
+candidate_01036668,195824,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01036668,195825,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01036668,195826,car-b,True,False,Ring Self-intersection,unreviewed_original
+candidate_01036668,195827,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01036668,195828,TruckBus-b,True,True,Valid Geometry,unreviewed_original
+candidate_01036668,195829,TruckBus-b,True,True,Valid Geometry,unreviewed_original
+candidate_01036668,195830,TruckBus-b,True,True,Valid Geometry,unreviewed_original
+candidate_01036668,195831,car-b,True,False,Ring Self-intersection,unreviewed_original
+candidate_01036668,195832,car-b,True,False,Self-intersection,unreviewed_original
+candidate_01036668,195833,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01036668,195834,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01036668,195835,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01036668,195836,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01036668,195837,Speed bump,True,False,Ring Self-intersection,unreviewed_original
+candidate_01036668,195838,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01036668,195839,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01065774,362034,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01065774,362035,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01065774,362036,TruckBus-b,True,True,Valid Geometry,unreviewed_original
+candidate_01065774,362037,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01001486,57550,Personal Mobility,True,True,Valid Geometry,unreviewed_original
+candidate_01001486,57551,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01001486,57552,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01001486,57553,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01001486,57554,car-b,True,False,Ring Self-intersection,unreviewed_original
+candidate_01001486,57555,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01001486,57556,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01058027,621720,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01058027,621721,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01058027,621722,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01058027,621723,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01058027,621724,Personal Mobility,True,True,Valid Geometry,unreviewed_original
+candidate_01058027,621725,Two-wheel Vehicle-b,True,True,Valid Geometry,unreviewed_original
+candidate_01058027,621726,car-b,True,True,Valid Geometry,unreviewed_original
+candidate_01058027,621727,Traffic Sign,True,True,Valid Geometry,unreviewed_original

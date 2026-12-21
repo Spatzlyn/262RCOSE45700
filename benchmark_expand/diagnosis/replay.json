@@ -1,0 +1,199 @@
+{
+  "dev99": {
+    "a": {
+      "first": {
+        "n": 99,
+        "retries": 0,
+        "valid": 99,
+        "example": 0,
+        "strict_hits": 221,
+        "most_common_box_occurrences": 2,
+        "R1": {
+          "P>P": 54,
+          "U>P": 24,
+          "A>P": 21
+        }
+      },
+      "retry_raw_failure": {
+        "n": 99,
+        "retries": 3,
+        "valid": 99,
+        "example": 0,
+        "strict_hits": 221,
+        "most_common_box_occurrences": 2,
+        "R1": {
+          "P>P": 54,
+          "U>P": 24,
+          "A>P": 21
+        }
+      },
+      "retry_after_unwrap": {
+        "n": 99,
+        "retries": 0,
+        "valid": 99,
+        "example": 0,
+        "strict_hits": 221,
+        "most_common_box_occurrences": 2,
+        "R1": {
+          "P>P": 54,
+          "U>P": 24,
+          "A>P": 21
+        }
+      }
+    },
+    "b": {
+      "first": {
+        "n": 99,
+        "retries": 0,
+        "valid": 99,
+        "example": 14,
+        "strict_hits": 175,
+        "most_common_box_occurrences": 15,
+        "R1": {
+          "P>P": 54,
+          "U>P": 24,
+          "A>P": 21
+        }
+      },
+      "retry_raw_failure": {
+        "n": 99,
+        "retries": 99,
+        "valid": 98,
+        "example": 51,
+        "strict_hits": 179,
+        "most_common_box_occurrences": 55,
+        "R1": {
+          "P>P": 53,
+          "U>P": 24,
+          "A>P": 21,
+          "P>?": 1
+        }
+      },
+      "retry_after_unwrap": {
+        "n": 99,
+        "retries": 0,
+        "valid": 99,
+        "example": 14,
+        "strict_hits": 175,
+        "most_common_box_occurrences": 15,
+        "R1": {
+          "P>P": 54,
+          "U>P": 24,
+          "A>P": 21
+        }
+      }
+    }
+  },
+  "new120": {
+    "a": {
+      "first": {
+        "n": 104,
+        "retries": 0,
+        "valid": 103,
+        "example": 0,
+        "strict_hits": 233,
+        "most_common_box_occurrences": 2,
+        "R1": {
+          "P>P": 50,
+          "A>P": 26,
+          "U>P": 28
+        }
+      },
+      "retry_raw_failure": {
+        "n": 104,
+        "retries": 5,
+        "valid": 104,
+        "example": 0,
+        "strict_hits": 236,
+        "most_common_box_occurrences": 1,
+        "R1": {
+          "P>P": 50,
+          "A>P": 26,
+          "U>P": 28
+        }
+      },
+      "retry_after_unwrap": {
+        "n": 104,
+        "retries": 1,
+        "valid": 104,
+        "example": 0,
+        "strict_hits": 235,
+        "most_common_box_occurrences": 2,
+        "R1": {
+          "P>P": 50,
+          "A>P": 26,
+          "U>P": 28
+        }
+      }
+    },
+    "b": {
+      "first": {
+        "n": 104,
+        "retries": 0,
+        "valid": 104,
+        "example": 23,
+        "strict_hits": 195,
+        "most_common_box_occurrences": 25,
+        "R1": {
+          "P>P": 50,
+          "A>P": 26,
+          "U>P": 28
+        }
+      },
+      "retry_raw_failure": {
+        "n": 104,
+        "retries": 104,
+        "valid": 104,
+        "example": 54,
+        "strict_hits": 208,
+        "most_common_box_occurrences": 56,
+        "R1": {
+          "P>P": 50,
+          "A>P": 26,
+          "U>P": 28
+        }
+      },
+      "retry_after_unwrap": {
+        "n": 104,
+        "retries": 0,
+        "valid": 104,
+        "example": 23,
+        "strict_hits": 195,
+        "most_common_box_occurrences": 25,
+        "R1": {
+          "P>P": 50,
+          "A>P": 26,
+          "U>P": 28
+        }
+      }
+    }
+  },
+  "transfer": {
+    "single": {
+      "empty": 3,
+      "valid": 9,
+      "center_in_gt": 6,
+      "overlap": 7,
+      "iou50": 4,
+      "frames": [
+        1,
+        1
+      ],
+      "median_area_ratio": 0.8105605412396778,
+      "median_center_offset_gt_units": 0.2483654046052139
+    },
+    "history": {
+      "empty": 4,
+      "valid": 8,
+      "center_in_gt": 0,
+      "overlap": 3,
+      "iou50": 0,
+      "frames": [
+        9,
+        32
+      ],
+      "median_area_ratio": 0.2000947747659366,
+      "median_center_offset_gt_units": 1.0181229118527182
+    }
+  }
+}

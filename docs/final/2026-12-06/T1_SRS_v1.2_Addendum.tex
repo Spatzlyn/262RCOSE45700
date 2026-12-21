@@ -1,0 +1,112 @@
+% !TeX program = xelatex
+% T1-SRS-001 v1.2 addendum. Base: v1.1 (2026-12-03).
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Noto Serif CJK KR}
+\setsansfont{Noto Sans CJK KR}
+\setmonofont[Scale=0.88]{Noto Sans Mono CJK KR}
+\XeTeXlinebreaklocale "ko"
+\XeTeXlinebreakskip=0pt plus 0.8pt
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,longtable,xcolor}
+\usepackage[unicode,hidelinks]{hyperref}
+\definecolor{navy}{HTML}{15233F}
+\definecolor{yellow}{HTML}{FFE600}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.35}
+\newcommand{\specid}[1]{\textsf{\color{navy}\bfseries #1}}
+\begin{document}
+\begin{center}
+{\sffamily\bfseries\Large 국내 생활도로 VLM 평가 벤치마크 기술 명세서}\par
+\vspace{3pt}
+{\sffamily 개정 부속 명세 v1.2: 개별 공간 관계 평가 및 모델 비교}\par
+\vspace{4pt}
+{\small T1-SRS-001 / 2026-12-07 / Team 1 / 실전SW 프로젝트}\par
+{\small v1.1(2026-12-03)에 대한 추가 계약. 기존 전문 및 Run은 보존.}
+\end{center}
+\noindent\color{yellow}\rule{\linewidth}{2pt}\color{black}
+
+\section{개정 범위 및 문서 우선순위}
+12/4 카카오 멘토링에 따라 기존 장면 단위 P/A/U 판정 위에 개별 점유·연결부·가림의 누락과 오검출을 평가하는 범위를 추가한다. 출력 schema는 \texttt{1.1-review}를 유지하고 신규 점수 버전은 \texttt{1.2-instance-box-20261206}으로 구분한다. v1.1 대응 정책과 전체 GT 요구사항·과거 저장 점수는 변경하지 않는다. 신규 범위는 \texttt{core\_relation\_instances\_only}이며 독립 Test에서 사전학습 VLM 두 종을 비교한다. QLoRA 추가 학습 및 Track 3는 후속 범위이다.
+
+\section{판정 및 검수 계약}
+\begin{tabular}{p{.15\linewidth}p{.37\linewidth}p{.37\linewidth}}
+\toprule
+관계 & 정답 단위 & 평가 근거 \\ \midrule
+R1 점유 & 실제 D 안에 접지가 확인된 actor/obstacle 각각 & 같은 객체 class의 정규화 Box, 참조 object ID \\
+R2 연결부 & D와 실제 연결되는 물리적으로 구분된 경계 각각 & connection 영역, 참조 region ID \\
+R3 가림 & 진행 판단에 필요한 관찰 가능한 차단 단서 각각 & occluded\_forward/occluded\_lateral 영역. 숨은 실제 윤곽 추정 금지 \\
+\bottomrule
+\end{tabular}
+
+\specid{GT-01} P는 있음, A는 없음, U는 불확실이며 미검수는 U로 바꾸지 않는다. P/A는 두 독립 인적 검수 및 합의로 전수 검사된 경우에만 \texttt{instance\_reviewed\_fields}에 등록한다. P는 모든 확정 근거를 포함하며 A는 0개이다. U는 상태 점수 포함, 개별 채점 제외. R3의 근거는 전방·측방의 합집합이며 가림 객체 종류와 가려진 공간을 구분한다.
+
+\specid{GT-02} 정규화 xyxy Box의 좌표 범위는 $[0,1]$, $x_1<x_2$, $y_1<y_2$. Polygon은 실제 보이는 윤곽, 위상 검수 완료 시에만 \texttt{polygon\_reviewed=true}로 표시한다. 공식 metric은 Box IoU이며 Polygon IoU로 표현하지 않는다. 접지 y는 이미지의 실제 확인된 접지점만 사용하고 불명확하면 null을 사용한다.
+
+\specid{GT-03} 기존 12장 전부 Dev로 보존, 신규 parent recording 그룹에서 독립 Test를 선별한다. 동일 촬영 및 이미지 해시 중복을 차단한다. Test 목록과 검수본은 모델 실행 전에 고정하고 모델에는 input-only manifest만 제공한다.
+
+\newpage
+\section{개별 관계 점수 및 예외}
+\specid{SC-01} P 예측에서 참조한 객체 또는 영역을 추출한다. 동일 관계 및 동일 class/region type, Box IoU $\geq 0.5$ 조건에서 최대 매칭 개수 우선, IoU 합 최대 일대일 매칭을 수행한다. TP=일치, FN=정답 누락, FP=미일치 예측. ID 문자열의 일치 자체를 요구하지 않는다.
+
+\specid{SC-02} 검수된 definite P/A 관계는 형식 오류·timeout·미응답도 분모에 남긴다. 정답 양성은 전부 FN이고 상태 일치 실패이다. U의 근거를 definite P로 세지 않는다. 아래 값은 사전에 고정하며 실제 거리나 사고 위험 확률이 아니다.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+이미지상 접지 구간 & y 범위 & TP/FN 가중치 \\ \midrule
+near & $y\geq0.75$ & 2.0 \\
+mid & $0.5\leq y<0.75$ & 1.5 \\
+far & $y<0.5$ & 1.0 \\
+unknown & 접지 확인 불가 & 1.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+FP의 가중치는 1.0. 크기는 정규화 Box 면적 small $<0.01$, medium $[0.01,0.05)$, large $\geq0.05$로 분리하되 점수 추가 가중치로 쓰지 않는다.
+
+\specid{SC-03} $\mathrm{Recall}=TP/(TP+FN)$, $\mathrm{Precision}=TP/(TP+FP)$, $F_2=5TP/(5TP+4FN+FP)$. 가중 $F_2$는 모든 TP/FN/FP의 가중 합으로 동일 식을 계산한다. 분모 0은 N/A. 관계별 정답 수, 검출, 누락, 오검출, 객체 유형·근접도·크기별 GT 양성 Recall 및 실제 분모를 표시한다.
+
+\[
+S=100\left(0.5\,\mathrm{Acc}_{state}+
+0.5\frac{F_{2,R1}^{w}+F_{2,R2}^{w}+F_{2,R3}^{w}}{3}\right)
+\]
+\specid{SC-04} 전체 3개 핵심 상태 검수, 모든 definite P/A 개별 근거 승인 및 세 관계 모두 양성 support 존재 시에만 종합 점수 $S$를 산출한다. 구성요소가 부족하면 N/A이며 임의 재가중하거나 0점 치환하지 않는다. Strict Pass는 세 관계 모두 P/A instance 검수 상태이며 형식 정상, 상태 전체 일치, FN=FP=0인 경우만 true. U 포함/미검수는 N/A. 기존 대응 Pass 별도.
+
+\textsf{검산 예시 (합성 가정):} R1 정답 2개인 장면에서 near 객체를 놓치고 far를 찾았으면 가중 TP=1, FN=2, FP=0, $F_2^w=5/13$. near를 찾고 far를 놓친 경우 TP=2, FN=1이므로 $F_2^w=10/14$. 두 경우 모두 Strict Pass가 아니지만 누락의 상대적 중요성이 반영된다. 이는 예시 점수이며 실제 모델 결과가 아니다.
+
+\newpage
+\section{실험, 저장, API 및 시각화}
+\specid{EX-01} 독립 Test는 두 명의 독립 pre-consensus 검수본 및 합의 reference, 승인 split, 항목/GT/split 해시를 동결한다. 새로운 scoped freeze와 기존 full-schema freeze를 분리한다. 두 모델은 동일 manifest, prompt, decoding, token/time 제한과 quantization을 사용하고 실제 model ID/revision, 모델 고유 template, 원문 최초 응답·실패를 보존한다. 서로 다른 checkpoint가 아니면 공식 모델 비교가 아니다.
+
+\specid{API-01} 기존 API 응답·Run은 보존하고 추가 읽기 API로 instance 채점을 제공한다.
+\begin{tabular}{p{.46\linewidth}p{.45\linewidth}}
+\toprule
+엔드포인트 & 응답 \\ \midrule
+\texttt{/api/instances/runs} & 사용 가능한 Run 목록 \\
+\texttt{/api/instances/runs/\{run\_id\}} & 요청별 상태/정답/매칭, 집계, 비교 계약 \\
+\texttt{/api/instances/compare?base=...\&target=...} & 동일 계약 및 두 checkpoint의 비교 여부, 유효 시 score delta \\
+\bottomrule
+\end{tabular}
+
+\specid{UI-01} 두 모델의 종합 점수, 관계별 TP/FN/FP, 분모, GT 근접도·객체 유형·크기별 Recall과 Strict Pass 표시. 동일 scene에서 TP(초록), FN(빨강), FP(주황) 근거 위치 구분. 검수 Polygon과 모델 Box의 표시 차이 명기. 미검수 및 비비교 조건은 실제 점수 대신 N/A와 사유.
+
+\section{Track 2 최종 평가}
+\specid{T2-01} 기존 4개 사고 영상 / 28개 요청은 Dev이다. 실제 최초 충돌 프레임 및 사고 대상 보행자들을 사람이 검수한다. 후보 중복 및 대상 불확실은 명시적으로 분리. 첫 응답과 정수 frame index의 재현성을 확인한 v2 Run만 공식 게이트 가능.
+
+\specid{T2-02} 평가 분모는 Reviewed, Positive, 최초 접촉 2초 이내, 판단 시점 단일 가시 대상인 문항이다. TargetAcc, 직접 Box mIoU, Acc@0.5 및 단순 후보 기준선, 제외 사유를 보고한다. 후보 ID 기반 위치 특정과 직접 위치 출력은 구분한다. 전체 요청 28건을 임의로 공식 분모로 쓰지 않으며 미래 위치·차량 제어·무사고 보장을 주장하지 않는다.
+
+\section{인수 상태 (2026-12-07)}
+\begin{tabular}{p{.38\linewidth}p{.53\linewidth}}
+\toprule
+요구사항 & 상태 \\ \midrule
+GT-01--03 & 독립 검수 HTML, 비교/승인/freeze 도구 구현. 실제 신규 승인 0장 \\
+SC-01--04 & CPU 회귀 검증 완료. 기존 Pilot 점수와 신규 점수 분리 \\
+EX-01, API-01, UI-01 & 코드 구현/검산 도구 준비. 실제 새 GPU Run과 UI 연동 대기 \\
+T2-01--02 & frame 검수 도구·v2 runner 준비. 실제 충돌/대상 검수 및 최초 응답 대기 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+정확한 실행 계약 및 파일: \url{https://github.com/Spatzlyn/262RCOSE45700/tree/release/final-20261210/docs/final/2026-12-06}.
+\end{document}

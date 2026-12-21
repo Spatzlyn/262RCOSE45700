@@ -1,0 +1,120 @@
+{
+  "a": {
+    "revised": {
+      "n": 99,
+      "raw_valid": 96,
+      "valid": 99,
+      "hits": 221,
+      "strict_hits": 221,
+      "example": 0,
+      "R1_P_to_P": 54,
+      "R1_U_to_P": 24,
+      "R1_A_to_P": 21,
+      "unique_boxes": 161,
+      "top_box_count": 2
+    },
+    "no_example": {
+      "n": 99,
+      "raw_valid": 99,
+      "valid": 99,
+      "hits": 219,
+      "strict_hits": 219,
+      "example": 0,
+      "R1_P_to_P": 54,
+      "R1_U_to_P": 24,
+      "R1_A_to_P": 21,
+      "unique_boxes": 153,
+      "top_box_count": 1
+    },
+    "contact": {
+      "n": 99,
+      "raw_valid": 99,
+      "valid": 99,
+      "hits": 218,
+      "strict_hits": 218,
+      "example": 0,
+      "R1_P_to_P": 54,
+      "R1_U_to_P": 24,
+      "R1_A_to_P": 21,
+      "unique_boxes": 173,
+      "top_box_count": 2
+    }
+  },
+  "b": {
+    "revised": {
+      "n": 99,
+      "raw_valid": 0,
+      "valid": 99,
+      "hits": 175,
+      "strict_hits": 175,
+      "example": 14,
+      "R1_P_to_P": 54,
+      "R1_U_to_P": 24,
+      "R1_A_to_P": 21,
+      "unique_boxes": 106,
+      "top_box_count": 15
+    },
+    "no_example": {
+      "n": 99,
+      "raw_valid": 0,
+      "valid": 93,
+      "hits": 161,
+      "strict_hits": 152,
+      "example": 0,
+      "R1_P_to_P": 54,
+      "R1_U_to_P": 24,
+      "R1_A_to_P": 21,
+      "unique_boxes": 122,
+      "top_box_count": 18
+    },
+    "contact": {
+      "n": 99,
+      "raw_valid": 0,
+      "valid": 73,
+      "hits": 97,
+      "strict_hits": 81,
+      "example": 0,
+      "R1_P_to_P": 25,
+      "R1_P_to_U": 29,
+      "R1_U_to_P": 10,
+      "R1_U_to_U": 14,
+      "R1_A_to_P": 11,
+      "R1_A_to_U": 10,
+      "unique_boxes": 46,
+      "top_box_count": 4
+    }
+  },
+  "video": {
+    "single": {
+      "valid": 13,
+      "n": 20,
+      "center_in_gt": 12,
+      "iou50": 11,
+      "empty": 7,
+      "median_area_ratio": 0.7123259076923079
+    },
+    "3": {
+      "valid": 18,
+      "n": 20,
+      "center_in_gt": 4,
+      "iou50": 2,
+      "empty": 2,
+      "median_area_ratio": 0.46524888730836844
+    },
+    "5": {
+      "valid": 17,
+      "n": 20,
+      "center_in_gt": 5,
+      "iou50": 3,
+      "empty": 3,
+      "median_area_ratio": 0.37096071818341825
+    },
+    "history": {
+      "valid": 20,
+      "n": 20,
+      "center_in_gt": 4,
+      "iou50": 2,
+      "median_area_ratio": 0.43944039686368896
+    }
+  }
+}

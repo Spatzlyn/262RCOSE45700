@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Track 2 독립 사고 프레임 검수</title>
+<style>
+body{max-width:1050px;margin:auto;padding:16px;background:#f4f7fa;color:#213249;font:15px/1.5 system-ui}*{box-sizing:border-box}
+section,header{background:white;border:1px solid #d7e1ec;padding:16px;border-radius:10px;margin:12px}
+button,select,input{font:inherit;padding:6px;border:1px solid #bccadc;border-radius:5px;margin:4px}button{cursor:pointer;background:#e8f0fc}h2{overflow-wrap:anywhere}
+.photo{position:relative}.photo img{display:block;width:100%}.photo svg{position:absolute;inset:0;width:100%;height:100%}input[type=range]{width:80%}.item{padding:8px;border-top:1px solid #d3dce5}.warn{color:#ad4425}
+</style>
+<header><h1>Track 2 · 사고 시점/대상 보행자 검수</h1>
+<ol><li>슬라이더로 프레임을 움직이고 실제 차량과 보행자의 최초 물리 접촉이 확인되는 1-based 프레임을 기록합니다. 불명확하면 '충돌 시점 불확실'.</li><li>판단 시점 버튼을 눌러 번호가 표시된 보행자를 확인하고, 실제 사고 관련 보행자의 해당 시점 번호를 선택합니다. 같은 보행자의 중복 Box는 정확한 하나만 선택; 불명확하면 평가 제외.</li><li>모든 판단 시점에 선택을 기록한 뒤 JSONL을 저장합니다. 기존 Draft 정답과 모델 출력 미포함.</li></ol>
+<label>검수자 <input id="author"></label><button id="save">검수 JSONL 받기</button><p id="msg"></p></header><main id="main"></main>
+<script type="application/json" id="input">__CLIPS__</script>
+<script>
+const clips=JSON.parse(document.querySelector('#input').textContent),answers=[];
+const el=(p,t,v)=>{let e=document.createElement(t);if(v!=null)e.textContent=v;p.append(e);return e};const opt=(p,v,t)=>{let o=el(p,'option',t);o.value=v};
+for(const c of clips){
+  const a={clip:c,event:null,missing:false,choices:{}},section=el(document.querySelector('#main'),'section');answers.push(a);el(section,'h2',c.clip);
+  const photo=el(section,'div');photo.className='photo';const img=el(photo,'img');img.alt='원본 프레임';
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${c.width} ${c.height}`);svg.setAttribute('preserveAspectRatio','none');photo.append(svg);
+  const slider=el(section,'input');slider.type='range';slider.min=1;slider.max=c.n_frames;slider.value=1;
+  const label=el(section,'span'),left=el(section,'button','← 1 frame'),right=el(section,'button','1 frame →');
+  const event=el(section,'button','현재 프레임을 최초 충돌로 기록'),missing=el(section,'button','충돌 시점 불확실'),eventText=el(section,'p','최초 충돌 미입력');
+  function draw(){let f=Number(slider.value);img.src=c.clip+'/'+String(f).padStart(3,'0')+'.jpg';label.textContent=`Frame ${f}/${c.n_frames} · ${((f-1)/c.fps).toFixed(3)}s`;svg.replaceChildren();
+    const it=c.items.find(x=>x.label_frame===f);for(const ca of it?.candidates||[]){const [x,y,x2,y2]=ca.bbox_xyxy_px,r=document.createElementNS('http://www.w3.org/2000/svg','rect');[['x',x],['y',y],['width',x2-x],['height',y2-y],['fill','none'],['stroke','#ffe337'],['stroke-width','3'],['vector-effect','non-scaling-stroke']].forEach(([k,v])=>r.setAttribute(k,v));svg.append(r);
+      const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',x);t.setAttribute('y',Math.max(22,y));t.setAttribute('fill','#ffe337');t.setAttribute('font-size',Math.round(c.width/30));t.textContent=ca.candidate_id;svg.append(t);}}
+  slider.oninput=draw;left.onclick=()=>{slider.value=Math.max(1,+slider.value-1);draw()};right.onclick=()=>{slider.value=Math.min(c.n_frames,+slider.value+1);draw()};
+  event.onclick=()=>{a.event=+slider.value;a.missing=false;eventText.textContent='최초 접촉: '+a.event};missing.onclick=()=>{a.event=null;a.missing=true;eventText.textContent='시점 확인 불가 (공식 제외)'};
+  for(const it of c.items){const row=el(section,'div');row.className='item';const jump=el(row,'button',it.item_id+' · '+it.label_frame+'번');jump.onclick=()=>{slider.value=it.label_frame;draw();photo.scrollIntoView({block:'center'})};const s=el(row,'select');opt(s,'','검수 결과 선택');for(const x of it.candidates)opt(s,String(x.candidate_id),'대상 후보 '+x.candidate_id);opt(s,'unknown','대상 미확정/보이지 않음');const reason=el(row,'input');reason.placeholder='제외 사유/중복 Box 근거';s.onchange=()=>a.choices[it.item_id]={id:s.value,note:reason.value};reason.oninput=()=>a.choices[it.item_id]={id:s.value,note:reason.value}}
+  draw()
+}
+document.querySelector('#save').onclick=()=>{const author=document.querySelector('#author').value.trim(),errors=[];
+  if(!author)errors.push('검수자 이름');for(const a of answers){if(a.event===null&&!a.missing)errors.push(a.clip.clip+' 충돌 시점');for(const i of a.clip.items){const x=a.choices[i.item_id];if(!x?.id||x.id==='unknown'&&!x.note.trim())errors.push(i.item_id)}}
+  if(errors.length){document.querySelector('#msg').textContent='누락: '+errors.join(', ');return}
+  const rows=answers.map(a=>({clip_id:a.clip.clip,reference_version:'t2-reviewed-20261210',reviewers:[author],event_frame:a.event,event_time_status:a.missing?'Missing':'Reviewed',targets_confirmed:true,horizon_s:2.0,exclude_items:[],target_overrides:Object.fromEntries(a.clip.items.map(i=>{const choice=a.choices[i.item_id],c=i.candidates.find(x=>String(x.candidate_id)===choice.id);return [i.item_id,{target_candidate_ids:c?[c.candidate_id]:[],n_targets:c?1:0,target_visible:!!c,target_box_xyxy_px:c?c.bbox_xyxy_px:null,target_review_note:choice.note}]}))}));
+  const blob=new Blob([rows.map(x=>JSON.stringify(x)).join('\n')+'\n'],{type:'application/jsonl'}),u=URL.createObjectURL(blob),link=document.createElement('a');link.href=u;link.download='track2_clip_reviews.jsonl';link.click();setTimeout(()=>URL.revokeObjectURL(u),1000);document.querySelector('#msg').textContent='저장 완료. PM 검토 후 등록하세요.'
+}
+</script>
+</html>

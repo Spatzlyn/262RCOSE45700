@@ -1,0 +1,19 @@
+{
+ "version": "v11-pilot-dev-20261203",
+ "schema_version": "1.1-review",
+ "assignments": {
+  "pilot_001": "dev",
+  "pilot_002": "dev",
+  "pilot_003": "dev",
+  "pilot_004": "dev",
+  "pilot_005": "dev",
+  "pilot_006": "dev",
+  "candidate_01009110": "dev",
+  "candidate_01061246": "dev",
+  "candidate_01036668": "dev",
+  "candidate_01065774": "dev",
+  "candidate_01001486": "dev",
+  "candidate_01058027": "dev"
+ },
+ "note": "All exposed Pilot and candidate scenes are Dev; never independent Train/Test."
+}

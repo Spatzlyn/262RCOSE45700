@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Track 1 독립 개별 관계 검수</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1100px;padding:18px;background:#f4f6fa;color:#18253a;font:15px/1.5 system-ui}
+section,header{background:white;border:1px solid #d8e0ea;border-radius:10px;padding:16px;margin:12px 0}h1,h2{margin:.3em 0}
+button,input,select,textarea{font:inherit;padding:7px;border:1px solid #c3cede;border-radius:5px}button{cursor:pointer;background:#edf2fa}button.primary{background:#174b91;color:white}
+label{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px} textarea{width:100%;min-height:60px}
+.photo{position:relative;background:#111}.photo img{width:100%;display:block}.photo svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.note{color:#51647b}.bad{color:#a62d2d}.instance{padding:5px 8px;border-left:4px solid #457eaa;margin:5px;background:#f0f4fa}
+fieldset{border:1px solid #d4dce8;margin:8px 0}legend{font-weight:600}nav a{display:inline-block;margin:4px;color:#194d92}
+</style>
+<header>
+<h1>Track 1 · 독립 개별 관계 검수</h1>
+<p>원본 사진만 보고 독립적으로 작성. 다른 검수자·모델 답안 확인 금지. 원본 데이터 및 HTML은 팀의 승인된 private 저장소에서만 사용.</p>
+<ol>
+<li>D: 전진할 도로 공간에 실제로 보이는 경계를 순서대로 클릭하여 polygon을 생성하고 저장.</li>
+<li>R1: D에 실제 접지가 있는 대상만 각각 하나씩 보이는 윤곽을 클릭하여 등록. 접지가 확인되지 않으면 추정 금지.</li>
+<li>R2: 실제 연결 경계 각각 등록. R3: 전방과 측방을 나누어 관찰 가능한 가림 단서/차단된 영상상 영역 각각 등록. 숨은 공간의 보이지 않는 경계는 만들지 않기.</li>
+<li>가림 객체 종류와 직접 확인한 접지 y(0=상단, 1=하단)를 선택/입력. 비교 불가능하면 빈칸. 접지 y는 실제 거리 아님.</li>
+<li>각 항목 P/A/U 선택, 이유 입력. P이면 모든 개별 근거를 포함, A/U이면 확정된 양성 근거 없음. R3는 전방/측방에서 자동 결정. U를 단순한 미입력으로 쓰지 않기.</li>
+<li>중간 저장: 현재 JSONL을 내려받고 나중에 본인 답안만 다시 불러오기. 최종 저장 시 누락 검사.</li>
+</ol>
+<label>검수자 이름 <input id="author" autocomplete="off"></label>
+<button id="draft">중간 저장</button><button id="save" class="primary">최종 독립 답안 저장</button>
+<label>내 답안 불러오기 <input id="resume" type="file" accept=".jsonl,.txt"></label>
+<p id="msg" role="status"></p><nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<script type="application/json" id="input">__ITEMS__</script>
+<script>
+const data=JSON.parse(document.querySelector('#input').textContent), defs={R1:'경로 점유',R2:'연결부',forward_occlusion:'전방 가림',lateral_occlusion:'측방 가림'};
+const types=['car','truck','powered_two_wheeler','bicycle','pedestrian','personal_mobility','traffic_cone','stored_items','bag_or_bundle','other'];
+const blank=()=>({D:[],D_reason:'',states:Object.fromEntries(Object.keys(defs).map(k=>[k,{state:'',reason:''}])),instances:[]});
+let answers=data.map(blank);
+const svgNS='http://www.w3.org/2000/svg';
+const el=(tag,t)=>{let e=document.createElement(tag);if(t!=null)e.textContent=t;return e};
+const make=(parent,tag,text)=>{const e=el(tag,text);parent.append(e);return e};
+const options=(s,values)=>values.forEach(([v,t])=>{const o=el('option',t);o.value=v;s.append(o)});
+const bbox=p=>[Math.min(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[0])),Math.max(...p.map(q=>q[1]))];
+const obs=(s,reason,objs=[],regs=[])=>({state:s,reason,object_ids:objs,region_ids:regs});
+function polygonOK(points){
+  if(!Array.isArray(points)||points.length<3)return false;
+  const b=bbox(points);if(b[0]>=b[2]||b[1]>=b[3])return false;
+  const area=points.reduce((s,p,i)=>{const q=points[(i+1)%points.length];return s+p[0]*q[1]-q[0]*p[1]},0);
+  return Math.abs(area)>1e-7;
+}
+function render(){
+  const main=document.querySelector('#main'),nav=document.querySelector('#nav');main.replaceChildren();nav.replaceChildren();
+  data.forEach((item,i)=>{
+    const a=answers[i],section=make(main,'section');section.id='scene'+i;
+    const link=make(nav,'a',String(i+1));link.href='#scene'+i;
+    make(section,'h2',`${i+1}/${data.length} · ${item.item_id}`);
+    const photo=make(section,'div');photo.className='photo';const img=make(photo,'img');img.alt='검수 원본';img.src='data:image/jpeg;base64,'+item.image;
+    const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 1000 1000');svg.setAttribute('preserveAspectRatio','none');photo.append(svg);
+    const row=make(section,'div');row.className='row';const mode=make(row,'select');options(mode,[['D','D 진행 영역'],...Object.entries(defs)]);
+    const cls=make(row,'select');options(cls,[['','객체 종류 선택'],...types.map(t=>[t,t]),['unknown','불확실/구조물']]);
+    const anchor=make(row,'input');anchor.type='number';anchor.min='0';anchor.max='1';anchor.step='.001';anchor.placeholder='접지 y(선택)';
+    const undo=make(row,'button','마지막 점 취소'),clear=make(row,'button','새 점 지우기'),commit=make(row,'button','도형 등록');commit.className='primary';
+    const copy=make(row,'button','접지점 찍기 모드');let pick=false,points=[];
+    const colors={D:'#168ce8',R1:'#ef7b26',R2:'#27a66f',forward_occlusion:'#b346c8',lateral_occlusion:'#b346c8'};
+    function shape(p,col,caption){
+      if(!p.length)return;const s=document.createElementNS(svgNS,'polygon');s.setAttribute('points',p.map(q=>q.map(v=>v*1000).join(',')).join(' '));s.setAttribute('fill',col+'35');s.setAttribute('stroke',col);s.setAttribute('stroke-width','2');s.setAttribute('vector-effect','non-scaling-stroke');svg.append(s);
+      const t=document.createElementNS(svgNS,'text');t.setAttribute('x',p[0][0]*1000);t.setAttribute('y',Math.max(20,p[0][1]*1000));t.setAttribute('fill',col);t.setAttribute('font-size','23');t.textContent=caption;svg.append(t)
+    }
+    function draw(){svg.replaceChildren();shape(a.D,colors.D,'D');a.instances.forEach(o=>shape(o.polygon,colors[o.field],o.id));shape(points,'#f3dd28','작성 중')}
+    svg.addEventListener('click',e=>{const b=svg.getBoundingClientRect(),p=[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height].map(x=>Math.round(Math.max(0,Math.min(1,x))*10000)/10000);if(pick){anchor.value=p[1];pick=false;copy.textContent='접지점 찍기 모드';return}points.push(p);draw()});
+    copy.onclick=()=>{pick=!pick;copy.textContent=pick?'사진에서 실제 접지점 클릭':'접지점 찍기 모드'};
+    undo.onclick=()=>{points.pop();draw()};clear.onclick=()=>{points=[];draw()};
+    const list=make(section,'div');
+    function relist(){list.replaceChildren();a.instances.forEach((o,j)=>{const line=make(list,'div');line.className='instance';make(line,'span',`${o.id} · ${defs[o.field]} · ${o.class||'-'} · 접지 y: ${o.anchor??'미확정'} `);make(line,'button','삭제').onclick=()=>{a.instances.splice(j,1);draw();relist()}})}
+    commit.onclick=()=>{if(!polygonOK(points)){alert('서로 다른 꼭짓점 3개 이상의 유효한 윤곽을 그려주세요.');return}
+      if(mode.value==='D'){a.D=points;points=[];draw();return}
+      if(mode.value==='R1'&&(!types.includes(cls.value))){alert('R1 실제 객체 종류를 선택하세요.');return}
+      const y=anchor.value===''?null:Number(anchor.value);if(y!==null&&(!Number.isFinite(y)||y<0||y>1)){alert('접지 y 범위 확인');return}
+      const field=mode.value,id=field+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,6);a.instances.push({id,field,class:cls.value||'unknown',anchor:y,polygon:points});points=[];anchor.value='';relist();draw()
+    };
+    const dtitle=make(section,'label','D 경계 기준');const dr=make(dtitle,'textarea');dr.value=a.D_reason;dr.oninput=()=>a.D_reason=dr.value;
+    Object.entries(defs).forEach(([key,title])=>{const fs=make(section,'fieldset');make(fs,'legend',title);const s=make(fs,'select');options(s,[['','판정 선택'],['P','있음 P'],['A','없음 A'],['U','불확실 U']]);s.value=a.states[key].state;s.onchange=()=>a.states[key].state=s.value;const r=make(fs,'textarea');r.placeholder='판정 근거 / 불확실한 이유';r.value=a.states[key].reason;r.oninput=()=>a.states[key].reason=r.value});
+    relist();draw();
+  })
+}
+function complete(a){if(!polygonOK(a.D)||!a.D_reason.trim())return false;return Object.entries(a.states).every(([k,v])=>['P','A','U'].includes(v.state)&&v.reason.trim()&&((v.state==='P')===(a.instances.some(o=>o.field===k))))}
+function record(a,item,author,final){
+  const d=a.states, sel=k=>a.instances.filter(o=>o.field===k);
+  const objs=sel('R1').map(o=>({object_id:o.id,class:o.class,semantic_role:['car','truck','powered_two_wheeler','bicycle','pedestrian','personal_mobility'].includes(o.class)?'actor':'obstacle',placement:'unknown',truncated:'U',location:'in_D',orientation:'unknown',bbox_xyxy_norm:bbox(o.polygon),polygon_xy_norm:o.polygon,polygon_reviewed:false,proximity_anchor_y:o.anchor}));
+  const regs=a.instances.filter(o=>o.field!=='R1').map(o=>({region_id:o.id,type:({R2:'connection',forward_occlusion:'occluded_forward',lateral_occlusion:'occluded_lateral'})[o.field],bbox_xyxy_norm:bbox(o.polygon),polygon_xy_norm:o.polygon,polygon_reviewed:false,geometry_status:'human_visible_evidence_draft',occluder_class:o.field==='R2'?null:o.class,proximity_anchor_y:o.anchor}));
+  const row=k=>obs(d[k].state,d[k].reason,k==='R1'?sel(k).map(x=>x.id):[],k==='R1'?[]:sel(k).map(x=>x.id));
+  const f=row('forward_occlusion'),l=row('lateral_occlusion'),r1=row('R1'),r2=row('R2'),r3=obs(f.state==='P'||l.state==='P'?'P':f.state==='A'&&l.state==='A'?'A':'U',f.reason+' / '+l.reason,[],[...f.region_ids,...l.region_ids]);
+  return {item_id:item.item_id,image_sha256:item.image_sha256,annotator:author,stage:final?'pre_consensus':'draft_incomplete',editor:a,reference:{schema_version:'1.1-review',item_id:item.item_id,image_sha256:item.image_sha256,annotation_status:'Draft',reviewed_fields:[],objects_reviewed:false,actions_reviewed:false,attributes_reviewed_fields:[],evidence_reviewed_fields:[],instance_reviewed_fields:[],driving_area:a.D,objects:objs,regions:regs,relations:{R1:r1,R2:r2,R3:r3},context:{forward_occlusion:f,lateral_occlusion:l,connection_actor:obs(r2.state==='A'?'NA':'U','독립 core 범위 외'),bottleneck:obs('U','독립 core 범위 외')}}};
+}
+function save(final){const a=document.querySelector('#author').value.trim();const missing=answers.map((x,i)=>complete(x)?null:i+1).filter(Boolean);
+  if(!a||final&&missing.length){document.querySelector('#msg').textContent=!a?'검수자 이름 입력':'누락 장면: '+missing.join(', ');return}
+  const rows=data.map((x,i)=>record(answers[i],x,a,final)),blob=new Blob([rows.map(x=>JSON.stringify(x)).join('\n')+'\n'],{type:'application/jsonl'}),url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download=final?'instance_pre_consensus.jsonl':'instance_draft.jsonl';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);document.querySelector('#msg').textContent='저장 완료. 팀 승인된 private 경로에서만 공유.'}
+document.querySelector('#draft').onclick=()=>save(false);document.querySelector('#save').onclick=()=>save(true);
+document.querySelector('#resume').onchange=async e=>{try{const rows=(await e.target.files[0].text()).trim().split('\n').map(JSON.parse);if(rows.length!==data.length||rows.some((r,i)=>r.item_id!==data[i].item_id||r.image_sha256!==data[i].image_sha256||!r.editor))throw Error('문항 또는 해시 불일치');answers=rows.map(r=>r.editor);document.querySelector('#author').value=rows[0].annotator;render()}catch(err){alert(err.message)}};
+render();
+</script>
+</html>

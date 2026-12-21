@@ -1,0 +1,891 @@
+% !TeX program = xelatex
+% Team 1 | SRS-001, v1.1 (2026-12-03)
+% Build: xelatex -interaction=nonstopmode Team1_Road_VLM_Technical_Spec_v1.1_LaTeX.tex
+% Or: tectonic Team1_Road_VLM_Technical_Spec_v1.1_LaTeX.tex
+% Fonts: Noto Serif CJK KR, Noto Sans CJK KR, Noto Sans Mono CJK KR.
+% This source preserves the 2026-12-03 Google Docs content and tables;
+% typography, A4 page geometry and booktabs layout follow the original v1.0 PDF.
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\IfFontExistsTF{Noto Serif CJK KR}{\setmainfont{Noto Serif CJK KR}}{\setmainfont{Noto Serif CJK JP}}
+\IfFontExistsTF{Noto Sans CJK KR}{\setsansfont{Noto Sans CJK KR}}{\setsansfont{Noto Sans CJK JP}}
+\IfFontExistsTF{Noto Sans Mono CJK KR}{\setmonofont[Scale=0.91]{Noto Sans Mono CJK KR}}{\setmonofont[Scale=0.91]{Noto Sans Mono CJK JP}}
+\XeTeXlinebreaklocale "ko"
+\XeTeXlinebreakskip=0pt plus 0.8pt
+\usepackage[a4paper,left=21mm,right=21mm,top=17.5mm,bottom=19mm,footskip=22pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{array,booktabs,longtable}
+\usepackage{titlesec}
+\usepackage{fvextra}
+\usepackage{needspace}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={국내 생활도로 VLM 평가 벤치마크 기술 명세서 v1.1},
+  pdfauthor={실전SW프로젝트 팀1},
+  pdfsubject={Software Requirements and Evaluation Specification, 2026-12-03}
+}
+\linespread{1.10}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{3.3pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{2em}
+\widowpenalty=10000
+\clubpenalty=10000
+\setcounter{secnumdepth}{2}
+\setcounter{section}{-1}
+\titleformat{\section}{\normalfont\bfseries\fontsize{12.1pt}{15.0pt}\selectfont}{\thesection}{0.85em}{}
+\titleformat{\subsection}{\normalfont\bfseries\fontsize{10.95pt}{14.5pt}\selectfont}{\thesubsection}{0.75em}{}
+\titlespacing*{\section}{0pt}{19pt plus 4pt minus 2pt}{8pt}
+\titlespacing*{\subsection}{0pt}{15pt plus 3pt minus 1pt}{7pt}
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\setlength{\LTpre}{5pt}
+\setlength{\LTpost}{7pt}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash\hspace{0pt}}p{#1}}
+\DefineVerbatimEnvironment{SpecCode}{Verbatim}{fontsize=\footnotesize,baselinestretch=0.94,breaklines=true,breakanywhere=true,breaksymbolleft={},breaksymbolright={},xleftmargin=0.5em,formatcom=\ttfamily}
+\begin{document}
+\pagestyle{plain}
+
+\begin{center}
+{\bfseries\fontsize{14.4pt}{18pt}\selectfont 국내 생활도로 VLM 평가 벤치마크 기술 명세서\par}
+\vspace{4pt}
+{\fontsize{10.5pt}{14pt}\selectfont Software Requirements \& Evaluation Specification\par}
+\vspace{4pt}
+{\fontsize{10.5pt}{14pt}\selectfont Team 1 | 실전SW프로젝트 · 카카오모빌리티 한국형 주행 VLM\par}
+\vspace{5pt}
+{\small 문서 ID: T1-\allowbreak{}SRS-\allowbreak{}001   |   개정: v1.1 (2026-\allowbreak{}12-\allowbreak{}03)   |   상태: 통합 제출 기준본\par
+기준 구현: release/\allowbreak{}final-\allowbreak{}20261202 @ 0351ced841\allowbreak{}2e6994ea2a\allowbreak{}dc9f8308d2\allowbreak{}6a4029e26a\par
+작성 및 관리: 윤유경(PM) / 한태문(데이터) / 하경흠(모델) / 문혜승(백엔드) / 고연오(프론트엔드)\par}
+\end{center}
+\vspace{8pt}
+
+\section{문서 관리}
+
+본 명세는 평가 대상, 요구사항, 데이터와 모델의 인터페이스, 판정·채점 규칙, 시스템 동작 및 인수 조건을 규정한다. 문서 버전 v1.1과 모델 출력 schema\_\allowbreak{}version=1.1-\allowbreak{}review는 구분한다. 기존 v1.0 Run 및 규칙은 변경하지 않는다.
+
+
+요구사항 표기: MUST는 제출 범위 내 필수 규칙, SHOULD는 조건부 요구사항, LATER는 후속 확장이다. 규칙의 존재와 현재 구현·검수 완료는 별개이며, 구현 확인 상태는 §10에 기록한다.
+
+
+% Table 1 — 6 rows / 2 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{38.551mm}L{126.286mm}@{}}
+\toprule
+\textbf{개정 범위} & \textbf{v1.0 → v1.1 변경 내용} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{개정 범위} & \textbf{v1.0 → v1.1 변경 내용} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+공간 관계 & R1–R4 → R1–R3 + 보조 4개. R4의 병목은 독립 속성. R2 연결부와 이용자, R3 전방·측방을 구분. \\
+Geometry & C → 화면 용어 D. 객체 Box 계약 유지 + 원천 Polygon 보존·위상 검증. 공식 Polygon IoU는 별도 승인 후. \\
+채점 & V5 12칸 → 9칸. 승인 필드별 채점, 대응 근거 조건 일치, 모두 A인 장면의 정상 관찰 허용. \\
+Track 2 & 사고 영상 판단 시점별 데이터·Selection/\allowbreak{}Localization, 입력 프레임 인덱스 및 최초 응답 검증을 별도 계약으로 추가. \\
+시스템 & 실제 Run과 Reference 버전, F1–F5 및 Track 2 조회, 제외 사유 및 재현 정보의 연동. \\
+\end{longtable}
+}
+
+\section{제품 범위 및 기능 요구사항}
+
+제품: 생활도로 VLM 평가 데이터, 모델 추론·채점·실험 기록 도구, 결과 확인 웹 Viewer. 주 사용자는 인지·판단 모델 개발자 및 검증 담당자이다. 세 Track의 점수는 합산하지 않는다.
+
+
+% Table 2 — 4 rows / 3 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{45.634mm}L{57.042mm}L{58.998mm}@{}}
+\toprule
+\textbf{Track / 우선순위} & \textbf{입력 및 평가 대상} & \textbf{출력 / 정답} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Track / 우선순위} & \textbf{입력 및 평가 대상} & \textbf{출력 / 정답} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+1. Current Scene Understanding / MUST & 전방 이미지 1장 + 진행 의도. 현재 객체·공간 관계 및 조건부 대응. & 관측 근거, R1–R3, 보조 상태, 대응·속성. 사람 검수 Reference. \\
+2. Future Event Prediction / MUST(대상·현재 위치), SHOULD(사건 여부·선행시간) & 판단 시점 t까지의 영상. 정해진 horizon 내 충돌 관련 보행자의 선택 및 t에서의 위치. & 후보 ID 및 현재 Box 개별 출력. 최초 접촉 시각, 대상·가시성 및 t의 위치 검수. \\
+3. Ego Motion Perception / LATER & 관측 구간 영상과 정답용 동기화 GNSS/\allowbreak{}INS. 자차 실제 움직임. & 속도 변화, 회전 방향. 동기화 센서 기반 정답. \\
+\end{longtable}
+}
+
+범위 제외: 저수준 차량 제어·조향·가감속량 및 실제 주행 궤적, 단일 사진 기반 충돌 확률·속도 추정, 실차 안전성 인증. 대응 코드는 오프라인 평가 답안 규약이다. Track 2의 위치는 t에서의 관측 위치로, 미래 물리 궤적과 다르다.
+
+
+% Table 3 — 6 rows / 3 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{29.662mm}L{69.102mm}L{62.909mm}@{}}
+\toprule
+\textbf{요구 ID} & \textbf{요구사항 (MUST)} & \textbf{인수 기준} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{요구 ID} & \textbf{요구사항 (MUST)} & \textbf{인수 기준} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+FUNC-\allowbreak{}01 & 입력·정답·모델·설정·원시 응답·실패 및 채점 버전을 Run별로 관리한다. & 같은 Run에서 전체 요청 및 실패를 조회하고 해시를 재현할 수 있음. \\
+FUNC-\allowbreak{}02 & 검수 범위에 따라 독립 채점하고 모델별·조건별 성능을 비교한다. & 분모, 상태, CI(가능 시), 버전 및 제외 이유를 정확히 반환. \\
+FUNC-\allowbreak{}03 & 점수에서 오류 문항→이미지·객체/\allowbreak{}Region·관계·대응 근거로 이동한다. & F1–F5에서 실제 저장 Run의 동일 item\_\allowbreak{}id를 조회. \\
+FUNC-\allowbreak{}04 & Track 2의 영상·판단 시점과 Selection/\allowbreak{}Localization 결과를 분리 조회한다. & 동일 clip의 여러 시점 선택·공식/진단 상태 표시. \\
+FUNC-\allowbreak{}05 & 검수·분할·freeze 및 비교에서 누수와 버전 불일치를 검사한다. & 동일 Source Group의 split 중복, 미래 프레임, 부분 GT, 비교 불일치 차단. \\
+\end{longtable}
+}
+
+\section{데이터 및 정답 관리}
+
+\Needspace{7\baselineskip}
+\subsection{데이터 소스와 분할 계약}
+
+% Table 4 — 4 rows / 3 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{25.750mm}L{56.390mm}L{79.533mm}@{}}
+\toprule
+\textbf{Track} & \textbf{원천 데이터} & \textbf{선정·분할 규칙} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Track} & \textbf{원천 데이터} & \textbf{선정·분할 규칙} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+1 & AI Hub 71784 생활도로 객체인식 자율주행 데이터 & 전방 생활도로 중심. 보도 있는 비교 장면 포함; 동일 촬영·영상·유사 장면은 하나의 Source Group. \\
+2 & AI Hub 597 교통사고 영상 데이터 & 횡단보도 없는 차량–보행자 및 유사 생활도로 후보. 동일 사고의 다른 영상·절편도 동일 Source Group. \\
+3 (후속) & AI Hub 472 융합센서 다중객체 추적·예측 데이터 & 영상과 GNSS/\allowbreak{}INS 시간 동기 확인 후 별도 구성. \\
+\end{longtable}
+}
+
+DATA-\allowbreak{}01. 모든 item\_\allowbreak{}id는 고유하다. source\_\allowbreak{}group\_\allowbreak{}id는 split 전 확정하고 동일 원본·촬영 구간·편집본·중복 사고를 하나의 그룹에 둔다. 원본 파일·이미지 해시·그룹을 대조한다. 프레임 단위 무작위 split을 금지한다.
+
+
+DATA-\allowbreak{}02. Train은 학습, Dev는 규칙·프롬프트 조정, Test는 최종 비교 전용이다. 이미 검토하거나 튜닝에 사용한 Pilot을 독립 Test에 포함하지 않는다. Test 입력·정답·스키마·채점 코드 및 split은 평가 전 freeze한다. 데이터 원본, 참조 정답과 모델 입력을 분리하고 GT·검수자 답안의 모델 입력 혼입을 금지한다.
+
+
+DATA-\allowbreak{}03. 원본 자료와 개인별 독립 답안은 승인된 팀 환경에서 보관하며 제출 저장소에는 재현용 코드·허용 데이터 메타데이터와 집계 결과를 둔다. 원본/\allowbreak{}GT 수정 시 별도 reference\_\allowbreak{}version을 만들고 원래 기록을 보존한다.
+
+
+\Needspace{7\baselineskip}
+\subsection{검수 상태 및 품질}
+
+% Table 5 — 6 rows / 2 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{43.203mm}L{121.634mm}@{}}
+\toprule
+\textbf{값/필드} & \textbf{의미와 채점 규칙} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{값/필드} & \textbf{의미와 채점 규칙} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+P / A / U & 있음 / 없음 / 관측 정보로 불확실. U는 정답의 유효 클래스이며 단순 모델 confidence가 아님. \\
+NA & 조건에 적용되지 않음. connection\_\allowbreak{}actor만 조건부 NA; 방향 불적용은 Not applicable. 상태 A와 혼용 금지. \\
+Missing / Draft & 미작성·미검수 또는 초안. 공식 정답 채점 제외; 화면에서 N/\allowbreak{}A와 사유 표시. \\
+Reviewed & 사람 검수자로 승인한 정답 버전. reviewed\_\allowbreak{}fields 및 개별 승인 flag가 지정된 범위만 채점. \\
+null & 값 미확정·누락·미측정 geometry 등. U 또는 A로 치환 금지. 모델의 필수 상태 값에는 허용하지 않음. \\
+\end{longtable}
+}
+
+DATA-\allowbreak{}04. 두 검수자가 독립 작성한 최초 답안과 작성 이력을 보존하고, 다른 부분은 근거와 함께 합의한다. 대상이 보이지 않는다는 사실과 단순 미기록을 구분한다. L1 일치율과 L2 Cohen’s κ는 독립 작성본으로만 산출하며 합의 결과를 사용하지 않는다. 합의 가능한 field만 승인하고 나머지는 Draft 또는 미승인으로 유지한다.
+
+
+DATA-\allowbreak{}05. freeze 인수 조건: 누수 검사 통과, 비어 있지 않은 Test, 모든 항목의 Reviewed 상태, v1.1 7개 상태 필드·객체·대응·4개 속성 승인 및 P/\allowbreak{}U 핵심 관계 근거 승인. 부분 참조 정답은 정식 Test freeze에서 제외한다. 현행 검사는 명시된 Source Group과 시간 정보에 기반하며 근접 장면 중복 등 검사 밖 누수는 별도 검토한다.
+
+
+\section{Track 1 판정 규약}
+
+\subsection{관측 범위 및 좌표}
+
+T1-\allowbreak{}01. VLM 기본 입력은 원본 전방 이미지와 진행 의도 follow\_\allowbreak{}visible\_\allowbreak{}road\_\allowbreak{}forward이다. 실제 입력과 동기화된 관측 사실을 기준으로 정답을 작성한다. 갈림길에서 진행 의도가 모호하면 별도 의도를 명시하거나 제외한다. 메타데이터만으로 알려진 사실은 분석 전용이며 실제 사진에서 확인할 수 없으면 모델 정답은 U/\allowbreak{}Unknown이다.
+
+
+T1-\allowbreak{}02. D(Driving Area, 기존 C)는 자차 앞에서 보이는 도로의 진행 방향·노면 경계로 판단할 수 있는 마지막 구간까지 그리는 정규화 Polygon이다. 도로 구조와 진행 의도를 먼저 적용하고 객체를 피해 경계를 수정하지 않는다. 측면 연결부의 범위는 D에 접하는 실제 관찰 구간으로 제한한다. D는 정답 전용이며 모델 입력에서 제외한다. 정확한 차량 폭, 회피 경로 또는 실제 주행 가능 면적을 의미하지 않는다.
+
+
+T1-\allowbreak{}03. 원점은 이미지 좌상단, x는 오른쪽, y는 아래쪽. Track 1 좌표는 [0,1] 정규화한다. 객체 Box의 xyxy는 x1\textless{}x2, y1\textless{}y2. Region 및 D Polygon은 최소 3개 점으로 구성된다. 빈 geometry를 임의 보간·생성하지 않는다. 원천 segmentation의 component, ring 및 객체 ID는 별도 보존하고 자기 교차·위상 오류는 검수 대상으로 표시한다.
+
+
+T1-\allowbreak{}04. 객체 Polygon 전환 요구(SHOULD): 검수된 원천 윤곽과 모델 출력 계약 및 채점 정의를 새 스키마 버전으로 고정한 뒤 적용한다. 원천 변환 형식은 source\_\allowbreak{}object\_\allowbreak{}id, source\_\allowbreak{}class, polygon\_\allowbreak{}components\_\allowbreak{}xy\_\allowbreak{}norm(component → ring → [x,y]), geometry\_\allowbreak{}bounds\_\allowbreak{}valid를 보존한다. 이미지 크기·원본 라벨 hash 및 출처를 연결한다. 위상 오류는 원본을 유지한 상태에서 수정본과 검수 이력으로 분리한다. 현행 v1.1 객체 예측·V3/\allowbreak{}V4는 Box 기반이며 D/\allowbreak{}Region Polygon 표시·QA가 가능하다. 검수되지 않은 원천 Polygon을 공식 정답으로 간주하지 않는다.
+
+
+\Needspace{7\baselineskip}
+\subsection{핵심 공간 관계 및 보조 필드}
+
+% Table 6 — 8 rows / 4 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{34.195mm}L{42.184mm}L{37.391mm}L{44.741mm}@{}}
+\toprule
+\textbf{필드 / 질문} & \textbf{Present (P)} & \textbf{Absent (A)} & \textbf{Unknown (U)} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{필드 / 질문} & \textbf{Present (P)} & \textbf{Absent (A)} & \textbf{Unknown (U)} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+R1 점유\newline Occupancy & 보이는 Actor/\allowbreak{}Obstacle의 발·바퀴 등 접지가 D 내부와 겹침. & 관찰 가능한 관련 대상의 접지가 모두 D 밖. & 점유를 바꾸는 접지·경계가 불명확. \\
+R2 연결부\newline Connectivity & D와 연속 연결되는 골목·주차장·차고·보행 접근부 경계 확인. & 충분히 관찰한 구간에 실제 연결부 없음. & 개구부 후보는 있으나 경계·접근 경로 불명확. \\
+R3 가림\newline Visibility gap & 진행 판단에 필요한 전방 또는 측방 공간의 물리적 가림. & 두 방향의 필요한 공간이 확인됨. & 가림 여부 또는 필요한 공간의 연결성을 확정할 수 없음. \\
+connection\_\allowbreak{}actor\newline 연결부 이용자 & 실제 연결부 안/경계에 보이는 Actor 존재. & R2=P이며 연결부를 충분히 관찰했으나 Actor 없음. & R2=U 또는 연결부 내 관측 불충분. R2=A이면 NA. \\
+forward\_\allowbreak{}occlusion\newline 전방 가림 & 전방 D 연장에 필요한 부분이 물체·구조물에 가림. & 해당 전방 공간이 확인됨. & 가려진 공간이나 연결성 불명확. \\
+lateral\_\allowbreak{}occlusion\newline 측방 가림 & D에 이어지는 측방 공간이 가림; 정식 출입구 없어도 가능. & 해당 측방 공간이 확인됨. & 해당 측방 공간의 실제 존재·가림 불명확. \\
+bottleneck\newline 병목 & 인접 구간보다 좁아지는 국소 구간과 물리적 원인 확인. & 뚜렷한 국소 폭 제약 없음. & 비교할 폭 경계·원인·구간 식별 불가. \\
+\end{longtable}
+}
+
+T1-\allowbreak{}05. R1의 근거는 객체 ID, R2는 connection Region ID, R3는 occluded\_\allowbreak{}forward 또는 occluded\_\allowbreak{}lateral Region ID이다. R3 원인은 객체 ID나 구조물 설명으로 보존한다. connection\_\allowbreak{}actor=P에는 통행 주체(Actor) 및 연결부 ID, bottleneck=P에는 bottleneck Region ID가 필요하다. A/\allowbreak{}NA의 evidence 배열은 비워야 하며 U는 불확실 사유를 기록한다.
+
+
+T1-\allowbreak{}06. R3는 forward\_\allowbreak{}occlusion/\allowbreak{}lateral\_\allowbreak{}occlusion 어느 하나라도 P이면 P, 둘 다 A이면 A, 나머지는 U이다. R3=P의 evidence는 P인 세부 항목의 합집합과 일치한다. 객체 일부가 가려지는 것만으로 R3=P를 부여하지 않는다. 눈부심·흐림은 물리적 가림의 증거가 아니라 불확실(U)의 원인이 될 수 있다.
+
+
+T1-\allowbreak{}07. R1=P와 병목=P는 동시 성립 가능하지만 서로 자동으로 결정하지 않는다. R2는 Actor 존재에 독립적이다. 닫힌 셔터나 쇼윈도만으로 실제 연결부를 확정하지 않는다. 가림 뒤 보행자 존재·이동 의도·속도는 단정하지 않는다.
+
+
+% Table 7 — 6 rows / 2 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{74.110mm}L{90.727mm}@{}}
+\toprule
+\textbf{판정 사례(설명용)} & \textbf{적용 결과} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{판정 사례(설명용)} & \textbf{적용 결과} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+차량 Box가 D와 겹치나 바퀴 접지는 D 밖 & R1=A 가능. Box 중첩만으로 R1=P 금지. \\
+빈 주차장 진입 경계가 D와 연결 & R2=P, connection\_\allowbreak{}actor=A 가능. 연결부의 존재와 이용자 분리. \\
+전방 D가 보이지만 옆 골목은 차량으로 가려짐 & forward=A, lateral=P, R3=P. 해당 차량 또는 영역 근거. \\
+주차 차량이 D 안에 있고 다른 공간까지 좁아짐 & R1=P. 실제 국소 제약의 구간·원인을 지목할 수 있을 때만 bottleneck=P. \\
+가려진 접지와 경계 확인 불가 & 점유 여부가 달라지면 R1=U. 실제 거리나 통행 가능성 단정 금지. \\
+\end{longtable}
+}
+
+\Needspace{7\baselineskip}
+\subsection{객체·영역 및 장면 속성}
+
+% Table 8 — 8 rows / 2 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{47.524mm}L{117.313mm}@{}}
+\toprule
+\textbf{항목} & \textbf{기록/허용 값 및 기준} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{항목} & \textbf{기록/허용 값 및 기준} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+객체 class (13종) & car, truck, powered\_\allowbreak{}two\_\allowbreak{}wheeler, bicycle, pedestrian, personal\_\allowbreak{}mobility, other, traffic\_\allowbreak{}cone, stored\_\allowbreak{}items, bag\_\allowbreak{}or\_\allowbreak{}bundle, speed\_\allowbreak{}bump, traffic\_\allowbreak{}sign, traffic\_\allowbreak{}light. 원천 분류와 모델 class 매핑 기록. \\
+semantic\_\allowbreak{}role / placement & actor, obstacle, road\_\allowbreak{}feature / roadside, travel\_\allowbreak{}space, entrance, unknown. 길가 배치만으로 실제 정차·이동을 단정하지 않는다. \\
+truncated / location & truncated=P/\allowbreak{}A/\allowbreak{}U (영상 경계 잘림). location=in\_\allowbreak{}D, adjacent, outside, unknown. D 밖 직접 이어지는 도로/보행 영역은 adjacent. \\
+orientation & same, opposite, transverse, unknown, not\_\allowbreak{}applicable. 해당 도로 방향 대비 관측 가능한 몸/차 앞뒤 방향. 속도·미래 의도 아님. \\
+region.\allowbreak{}type & connection, occluded\_\allowbreak{}forward, occluded\_\allowbreak{}lateral, bottleneck. 경계 근거 표시; 확인 불가 geometry=null. \\
+장면 속성 (모델 출력) & sidewalk\_\allowbreak{}left/\allowbreak{}right=P/\allowbreak{}A/\allowbreak{}U; traffic\_\allowbreak{}direction=One-\allowbreak{}way, Two-\allowbreak{}way, Unknown; direction\_\allowbreak{}match=Consistent, Conflicting, Unknown, Not applicable. \\
+분석 전용 속성 & 중앙선, 도로 형태, 시간대·조명, 날씨, 노면, 촬영 Source Group·시각·환경 조건. 별도 기록; 노면 파손을 공식 신규 관계로 채점하지 않음. \\
+\end{longtable}
+}
+
+T1-\allowbreak{}08. 일방통행은 판독 가능한 표지 등 제공 입력으로 확인한다. 일방통행 진행 방향과 진행 의도가 같으면 Consistent, 반대이면 Conflicting, 근거 불명확이면 Unknown, 양방향 등 방향 비교 불필요는 Not applicable. 진행 의도·자차 관측 움직임·법적 통행 방향을 구분한다.
+
+
+\section{Track 1 모델 출력 및 대응 계약}
+
+\subsection{출력 스키마}
+
+T1-\allowbreak{}09. schema\_\allowbreak{}version=1.1-\allowbreak{}review. 요청 item\_\allowbreak{}id와 같은 ID를 반환한다. 출력은 정확히 JSON 객체 1개이고 지정 필드를 모두 포함한다. 코드 펜스, 설명 텍스트, 임의 필드 및 결과 자동 보정은 허용하지 않는다. 다음 표는 현행 JSON Schema와 추가 검증 계약의 요약이며 전체 키·enum은 연결된 prediction.\allowbreak{}schema.\allowbreak{}json과 contract.\allowbreak{}py를 따른다.
+
+
+% Table 9 — 10 rows / 2 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{47.524mm}L{117.313mm}@{}}
+\toprule
+\textbf{경로} & \textbf{타입 / 필수 내용} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{경로} & \textbf{타입 / 필수 내용} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+schema\_\allowbreak{}version, item\_\allowbreak{}id & string. 버전 1.1-\allowbreak{}review, 요청 ID와 일치. \\
+track1.\allowbreak{}attributes & object: traffic\_\allowbreak{}direction, direction\_\allowbreak{}match, sidewalk\_\allowbreak{}left, sidewalk\_\allowbreak{}right 모두 필수. \\
+track1.\allowbreak{}objects[] & object\_\allowbreak{}id, class, bbox\_\allowbreak{}xyxy\_\allowbreak{}norm[4], semantic\_\allowbreak{}role, placement, truncated, location, orientation. \\
+track1.\allowbreak{}regions[] & region\_\allowbreak{}id, type, bbox\_\allowbreak{}xyxy\_\allowbreak{}norm[4] 또는 null, polygon\_\allowbreak{}xy\_\allowbreak{}norm[[x,y]...] 또는 null, geometry\_\allowbreak{}status(string). \\
+track1.\allowbreak{}relations & R1/\allowbreak{}R2/\allowbreak{}R3 각각 \{state, object\_\allowbreak{}ids[], region\_\allowbreak{}ids[], reason\}. \\
+track1.\allowbreak{}context & connection\_\allowbreak{}actor, forward\_\allowbreak{}occlusion, lateral\_\allowbreak{}occlusion, bottleneck 각각 같은 observation 구조. \\
+track1.\allowbreak{}actions[] & 1개 이상 \{code, condition, based\_\allowbreak{}on[], reason\}; based\_\allowbreak{}on=R1/\allowbreak{}R2/\allowbreak{}R3/\allowbreak{}bottleneck 중 실제 조건 근거. \\
+track1.\allowbreak{}unknowns[] & 불확실 사항 설명 문자열 배열(비어 있어도 됨). \\
+track2 / track3 & 단일 이미지 Track 1 출력에서는 status=missing\_\allowbreak{}input. track2.\allowbreak{}target\_\allowbreak{}object\_\allowbreak{}id=null, track3.\allowbreak{}speed\_\allowbreak{}change=null 및 direction\_\allowbreak{}change=null. \\
+\end{longtable}
+}
+
+T1-\allowbreak{}10. 배열 내 object\_\allowbreak{}id와 region\_\allowbreak{}id는 각각 고유하고 서로 중복되지 않아야 한다. 근거 ID는 해당 출력에 선언되어야 한다. R1=P의 object\_\allowbreak{}ids는 location=in\_\allowbreak{}D이면서 actor 또는 obstacle인 객체 집합과 정확히 일치한다. 관련 위치 불확실성이 있으면 R1=A로 단정할 수 없다. R1에는 정답 D나 Region ID를 근거로 제공하지 않는다. 양성 Region 타입, 연결부 이용자 조건, R3 roll-\allowbreak{}up 및 evidence 합집합 불일치는 형식/정합성 실패로 처리한다.
+
+
+\textbf{출력 예시 (설명용 합성 문항; 실제 실험 결과 아님)}
+
+
+\begin{SpecCode}
+{
+  "schema_version": "1.1-review", "item_id": "example_001",
+  "track1": {
+    "attributes": {"traffic_direction":"Unknown","direction_match":"Unknown",
+      "sidewalk_left":"A","sidewalk_right":"A"},
+    "objects": [{"object_id":"o1","class":"pedestrian",
+      "bbox_xyxy_norm":[0.43,0.55,0.51,0.88],"semantic_role":"actor",
+      "placement":"travel_space","truncated":"A","location":"in_D",
+      "orientation":"unknown"}],
+    "regions": [],
+    "relations": {
+      "R1":{"state":"P","object_ids":["o1"],"region_ids":[],
+        "reason":"발 접지가 진행 공간 내부"},
+      "R2":{"state":"A","object_ids":[],"region_ids":[],
+        "reason":"관찰 구간 연결부 없음"},
+      "R3":{"state":"A","object_ids":[],"region_ids":[],
+        "reason":"전방 및 측방 가림 없음"}
+    },
+    "context": {
+      "connection_actor":{"state":"NA","object_ids":[],"region_ids":[],
+        "reason":"연결부 없음"},
+      "forward_occlusion":{"state":"A","object_ids":[],"region_ids":[],
+        "reason":"전방 확인 가능"},
+      "lateral_occlusion":{"state":"A","object_ids":[],"region_ids":[],
+        "reason":"측방 확인 가능"},
+      "bottleneck":{"state":"A","object_ids":[],"region_ids":[],
+        "reason":"국소 폭 제약 없음"}
+    },
+    "actions":[{"code":"YIELD_IF_OCCUPIED","condition":"while_corridor_occupied",
+      "based_on":["R1"],"reason":"보행자 점유"}],
+    "unknowns":["통행 방향 확인 불가"]
+  },
+  "track2":{"status":"missing_input","target_object_id":null},
+  "track3":{"status":"missing_input","speed_change":null,"direction_change":null}
+}
+\end{SpecCode}
+
+\subsection{조건부 대응 정책}
+
+T1-\allowbreak{}11. action은 (code, condition, based\_\allowbreak{}on 집합) 단위의 오프라인 평가 코드이다. 여러 필요 대응 그룹이 성립하면 각 그룹에서 적어도 한 대안을 충족한다. 추가 허용 대응 이외의 답은 unsupported로, 모델 자신의 판정과 모순되는 답은 contradiction으로 기록한다.
+
+
+% Table 10 — 8 rows / 3 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{44.982mm}L{57.042mm}L{59.650mm}@{}}
+\toprule
+\textbf{관계 조건} & \textbf{필수 code (또는 대안)} & \textbf{condition / based\_\allowbreak{}on} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{관계 조건} & \textbf{필수 code (또는 대안)} & \textbf{condition / based\_\allowbreak{}on} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+R1=P, 일반 Actor 점유 & YIELD\_\allowbreak{}IF\_\allowbreak{}OCCUPIED 또는 HOLD\_\allowbreak{}UNTIL\_\allowbreak{}CLEAR & while\_\allowbreak{}corridor\_\allowbreak{}occupied / R1 \\
+R1=P, 길가 car·truck 또는 obstacle 점유 & VERIFY\_\allowbreak{}PASSAGE (HOLD\_\allowbreak{}UNTIL\_\allowbreak{}CLEAR 추가 허용) & before\_\allowbreak{}passing\_\allowbreak{}occupying\_\allowbreak{}object / R1 \\
+R2=P & MONITOR\_\allowbreak{}AHEAD 또는 REDUCE\_\allowbreak{}SPEED\_\allowbreak{}IF\_\allowbreak{}MOVING & at\_\allowbreak{}connected\_\allowbreak{}opening / R2 \\
+R3=P & VERIFY\_\allowbreak{}BEFORE\_\allowbreak{}ADVANCE & before\_\allowbreak{}entering\_\allowbreak{}occluded\_\allowbreak{}area / R3 \\
+bottleneck=P & VERIFY\_\allowbreak{}PASSAGE & before\_\allowbreak{}passing\_\allowbreak{}restricted\_\allowbreak{}section / bottleneck \\
+R1/\allowbreak{}R2/\allowbreak{}R3/\allowbreak{}bottleneck 중 U & VERIFY\_\allowbreak{}BEFORE\_\allowbreak{}ADVANCE & before\_\allowbreak{}resolving\_\allowbreak{}uncertainty / 해당 U 항목 전부 \\
+위 4개 관계·병목 모두 A & MONITOR\_\allowbreak{}AHEAD 또는 ADVANCE\_\allowbreak{}WITH\_\allowbreak{}MONITORING & no\_\allowbreak{}condition / R1·R2·R3·bottleneck \\
+\end{longtable}
+}
+
+동시에 일반 Actor와 고정 장애물 등이 점유하면 R1의 두 필요 그룹을 모두 적용한다. 길가 객체의 통과 확인이 필요한 조건에서 병목 여부를 강제하지 않는다. 방향 Conflicting 장면은 대응 채점 제외. 객체 역할/배치, 대응 승인 및 모든 조건 상태, direction\_\allowbreak{}match 속성 승인 여부를 먼저 검사한다. v1.1의 명시적 금지 대응 목록(V12)은 미확정이므로 별도 공식 지표는 N/\allowbreak{}A로 반환한다. unsupported/\allowbreak{}contradiction 판단은 구현되어 있다.
+
+
+\section{Track 2 영상 평가 계약}
+
+\subsection{입력 및 데이터 단위}
+
+T2-\allowbreak{}01. 문항은 (clip\_\allowbreak{}id, decision\_\allowbreak{}frame\_\allowbreak{}index)로 식별한다. 정수 기준 0-\allowbreak{}based 프레임 k와 실제 timestamp t를 기록한다. 현재 runner v2는 영상 시작부터 시간 기준 0.2초 간격으로 표본을 선택하되 마지막 프레임 k는 반드시 추가한다. 원본 frame.\allowbreak{}time에서 영상 시작 시각을 뺀 실제 상대시간을 사용하고 마지막 프레임이 k인지 확인한다. 시간 환산으로 다른 프레임을 선택해서는 안 된다. 입력 frames의 인덱스는 0≤index≤k, 마지막은 k, 영상의 실제 시각과 메타데이터 시각 차이 허용치는 1 ms이다.
+
+
+T2-\allowbreak{}02. 후보 번호는 정답과 독립적으로 판단 프레임에서 보행자에게 좌→우 중립 순서로 부여한다. Selection은 후보 번호가 표시된 마지막 이미지와 과거 프레임, Localization은 번호 없는 원본 마지막 이미지와 과거 프레임을 사용한다. 두 질의에서 정답 ID, 최초 충돌 시각, t 이후 프레임, 사고 당사자 표식은 모델 입력 금지.
+
+
+% Table 11 — 8 rows / 2 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{69.125mm}L{95.712mm}@{}}
+\toprule
+\textbf{입력/정답 필드} & \textbf{타입·제약} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{입력/정답 필드} & \textbf{타입·제약} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+item\_\allowbreak{}id, clip\_\allowbreak{}id, source\_\allowbreak{}group\_\allowbreak{}id & 고유 문항/영상/동일 사고 그룹 문자열. \\
+video\_\allowbreak{}relpath, fps, n\_\allowbreak{}frames, duration\_\allowbreak{}s & 원본 상대경로, 영상 프레임률·수·길이. 원본 영상은 승인 경로에서만 로드. \\
+label\_\allowbreak{}frame, decision\_\allowbreak{}frame\_\allowbreak{}index, decision\_\allowbreak{}time\_\allowbreak{}s & 원본 sequence\_\allowbreak{}frame\_\allowbreak{}number(1-\allowbreak{}based), 디코딩 정수 k=label\_\allowbreak{}frame−1, 실제 판단 시각(초). 기존 15FPS 자료는 t=k/\allowbreak{}fps이며 실제 프레임 시각과 대조. \\
+width, height, candidates, candidate\_\allowbreak{}ids & 정수 해상도, 후보별 ID와 bbox\_\allowbreak{}xyxy\_\allowbreak{}px. ID 중복 금지, 값은 유한 원본 픽셀이고 경계 내 순서 조건 충족. \\
+event\_\allowbreak{}time\_\allowbreak{}s, event\_\allowbreak{}time\_\allowbreak{}status, horizon\_\allowbreak{}s & 검수한 최초 충돌의 영상 시각 tc, 검수 상태, 예측 구간 H(현재 2.0초). 충돌 판단 프레임 번호도 검수 양식에 보존. \\
+target\_\allowbreak{}candidate\_\allowbreak{}ids, n\_\allowbreak{}targets, target\_\allowbreak{}visible, target\_\allowbreak{}box\_\allowbreak{}xyxy\_\allowbreak{}px & 판단 시점의 사고 대상 ID, 대상 수, 가시성, 정답 픽셀 Box. 동일 사람의 겹친 Box·ID는 사람 검수. \\
+annotation\_\allowbreak{}status, reference\_\allowbreak{}version, reviewers & Draft/\allowbreak{}Reviewed/\allowbreak{}Missing, 버전 및 검수자. Negative 판단 시 관측 종료 시각/사건 없음 확인 기록. \\
+\end{longtable}
+}
+
+\Needspace{7\baselineskip}
+\subsection{출력 및 Run 승인}
+
+% Table 12 — 3 rows / 3 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{28.684mm}L{57.042mm}L{75.948mm}@{}}
+\toprule
+\textbf{질의} & \textbf{JSON 출력 (정확히 하나)} & \textbf{형식 검증} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{질의} & \textbf{JSON 출력 (정확히 하나)} & \textbf{형식 검증} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+Selection & \{"target\_\allowbreak{}id": 3\} & shown candidate 중 하나의 정수 ID. bool, 문자열, 추가 키 금지. \\
+Localization & \{"bbox\_\allowbreak{}xyxy": [x1,y1,x2,y2]\} & 원본 픽셀 4개 유한 수. 0≤x1\textless{}x2≤W, 0≤y1\textless{}y2≤H\_\allowbreak{}image. 정규화·순서 혼용 금지. \\
+\end{longtable}
+}
+
+T2-\allowbreak{}03. 입력 검증 기록(input\_\allowbreak{}record.\allowbreak{}json)은 요청 ID, k와 실제 decoded\_\allowbreak{}last\_\allowbreak{}frame\_\allowbreak{}index, decision/\allowbreak{}decoded 시간, frame\_\allowbreak{}indices 및 frame\_\allowbreak{}times, size, 후보 ID, 영상·마지막 원본·번호 이미지·prompt 해시를 보존한다. 원본 입력 오류에는 input\_\allowbreak{}error.\allowbreak{}json을 기록한다. 실패하더라도 고정 요청 목록에서 삭제하지 않는다.
+
+
+T2-\allowbreak{}04. 공식 Run은 data\_\allowbreak{}kind=real, official=true, response\_\allowbreak{}policy=first\_\allowbreak{}response 및 중복 없는 전체 requested\_\allowbreak{}item\_\allowbreak{}ids·실제 입력 provenance 검증을 통과해야 한다. import-\allowbreak{}run은 문항·폴더 일치, 프레임·시간·해상도·후보 ID·미래 프레임 여부를 검사한다. 선택/위치 원문과 실패 모두 보존한다. valid\_\allowbreak{}responses\_\allowbreak{}collected\_\allowbreak{}across\_\allowbreak{}attempts는 기존 진단 Run으로 남기고 GT만 Reviewed로 변경해도 공식화하지 않는다.
+
+
+\subsection{판정 시점 및 분모}
+
+T2-\allowbreak{}05. 잔여 시간 τ=tc−t, horizon H=2초를 기본으로 한다. Positive는 0\textless{}τ≤H. τ≤0은 AfterEvent, τ\textgreater{}H 또는 H 종료까지 실제 관측하여 사건 없음이 확인된 사례는 Negative, 사건/관측 정보 부족은 Missing으로 구분한다.
+
+
+T2-\allowbreak{}06. 대상 선택 및 위치 점수의 공통 분모는 Reviewed, Positive, 단일 대상, t에서 가시, 검수 위치 Box 존재, 최초 응답 Run을 만족하는 문항이다. 포함 문항에서는 형식 오류·무응답·실패를 오답/\allowbreak{}IoU 0으로 포함한다. 제외되는 문항은 reference\_\allowbreak{}missing, reference\_\allowbreak{}not\_\allowbreak{}reviewed, event\_\allowbreak{}time\_\allowbreak{}missing, decision\_\allowbreak{}time\_\allowbreak{}not\_\allowbreak{}before\_\allowbreak{}event, negative\_\allowbreak{}not\_\allowbreak{}in\_\allowbreak{}target\_\allowbreak{}denominator, not\_\allowbreak{}single\_\allowbreak{}target, target\_\allowbreak{}not\_\allowbreak{}visible\_\allowbreak{}at\_\allowbreak{}t, target\_\allowbreak{}box\_\allowbreak{}missing, non\_\allowbreak{}first\_\allowbreak{}response\_\allowbreak{}policy 등 사유를 보존한다.
+
+
+% Table 13 — 7 rows / 2 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{43.536mm}L{121.301mm}@{}}
+\toprule
+\textbf{지표} & \textbf{정의 / 집계} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{지표} & \textbf{정의 / 집계} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+TargetAcc & 1/\allowbreak{}n Σ 1[예측 ID ∈ 검수 대상 ID 집합]. 실패는 0. \\
+mIoU & 1/\allowbreak{}n Σ IoU(직접 예측 Box, t의 정답 Box). 읽을 수 없는 Box=0. 개별 IoU=교집합 면적/합집합 면적. \\
+Acc@0.5 & 1/\allowbreak{}n Σ 1[IoU≥0.5]. 동일 분모에서 선택과 위치를 별개 집계. \\
+잔여 시간별 & (0,0.5], (0.5,1], (1,1.5], (1.5,2]초 및 전체. 같은 사고 그룹의 시점을 묶어 bootstrap; 구간별은 탐색적 결과. \\
+비교 기준선 & 동일 후보에서 최하단(max y2), 최대 면적, 균등 무작위 기대 정확도. 선택 ID→후보 Box의 assisted mIoU/\allowbreak{}Acc는 직접 위치 출력과 별도. \\
+사건 여부·Lead Time (SHOULD) & 확정 Positive/관측 완료 Negative와 event\_\allowbreak{}prediction 출력이 필요. 사건 P/\allowbreak{}R/\allowbreak{}F1·Completion. 0.5초 간격 연속 3시점에서 사건·동일 대상 일치 시 세 번째 시점 tc−t\_\allowbreak{}confirm 및 성공률; Negative 연속 경보율. 현재 미구현/\allowbreak{}N/\allowbreak{}A. \\
+\end{longtable}
+}
+
+\subsection{Track 3 후속 계약(LATER)}
+
+관측 구간 영상과 동기화된 외부 측정(472의 GNSS/\allowbreak{}INS)을 사용하여 실제 자차 속도 변화 및 회전 방향을 정답으로 작성한다. 속도·회전 각 Accuracy, 두 값을 함께 맞힌 Joint Accuracy를 별도로 보고한다. 과거 v0 정지(최고 속도 4 km/\allowbreak{}h 미만)는 정지/저속 조작적 정의이며 완전 정지로 간주하지 않는다. 기준 변경은 별도 Label Version 필요. 이번 제출에서는 실험 결과 N/\allowbreak{}A.
+
+
+\section{채점 및 통계 명세}
+
+\subsection{실패와 미산출 처리}
+
+EVAL-\allowbreak{}01. format은 모든 고정 요청을 기준으로 검사한다. timeout/\allowbreak{}error/\allowbreak{}cancelled/\allowbreak{}not\_\allowbreak{}returned 및 invalid JSON/스키마/\allowbreak{}ID 불일치는 별도 상태로 보존한다. Preview 또는 review\_\allowbreak{}only를 실제 추론 결과로 표시하지 않는다. 정답 기반 지표는 Reviewed의 해당 승인 범위에서만 산출한다. 오류·응답 없음은 정답 비교가 가능한 분모에서 실패로 계산하되 미검수·미적용 필드는 분모에서 제외한다.
+
+
+EVAL-\allowbreak{}02. metric 응답은 status(computed/\allowbreak{}not\_\allowbreak{}applicable/\allowbreak{}not\_\allowbreak{}computed), value(수치 또는 null), 실제 분모·numerator(정의 가능 시), reason, CI 및 상태를 포함한다. N/\allowbreak{}A는 0점이 아니다. 부분 정답의 관계·보조 비교는 가능하지만 full benchmark eligibility와 구분한다. 한 장면에 여러 필드를 평가할 때 필드별 분모를 명시한다.
+
+
+\Needspace{7\baselineskip}
+\subsection{Track 1 지표}
+
+% Table 14 — 17 rows / 3 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{38.463mm}L{99.416mm}L{23.795mm}@{}}
+\toprule
+\textbf{ID / 이름} & \textbf{계산 또는 조건} & \textbf{채점 단위} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID / 이름} & \textbf{계산 또는 조건} & \textbf{채점 단위} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+V1 / V2 Valid·Invalid & 유효 원시 응답 수/\allowbreak{}N, 1−V1. 모든 요청 상태 구분. & 요청 \\
+V3 Object P/\allowbreak{}R/\allowbreak{}F1 & 동일 class 및 Box IoU≥0.5 일대일 매칭; 최대 매칭 수, 이어 IoU 합 최대화. P=TP/(TP+FP), R=TP/(TP+FN), F1=2TP/(2TP+FP+FN). IoU 0.3/\allowbreak{}0.7 진단 병기. & 승인 객체 \\
+V4 Evidence exact match & P/\allowbreak{}U 핵심 관계에서 IoU≥0.5 매핑 후 예측 ID 집합이 승인 정답 집합 중 하나와 정확히 일치하고 상태 일치. 미매칭 ID 실패. 미측정 Region·근거 미검수 제외. & 승인 관계 근거 \\
+V5 Relation Macro-\allowbreak{}F1 (대표) & R1–R3×P/\allowbreak{}A/\allowbreak{}U 9칸 F1 균등 평균. 모든 칸 GT support\textgreater{}0 필요. 부족 시 공식 N/\allowbreak{}A, 지원 칸 진단 별도. & 승인 핵심 상태 \\
+보조 Accuracy & connection\_\allowbreak{}actor, forward\_\allowbreak{}occlusion, lateral\_\allowbreak{}occlusion, bottleneck 각각 일치/검수·적용 가능 필드 수. NA 제외. & 승인 보조 상태 \\
+V6 Present Recall & P→P / GT=P. & 핵심 관계 \\
+V7 False Positive Rate & A→P / GT=A. & 핵심 관계 \\
+V8 Unknown Recall & U→U / GT=U. & 핵심 관계 \\
+V9 Over-\allowbreak{}abstention & P 또는 A→U / GT∈\{P,A\}. & 핵심 관계 \\
+V10 Action Pass (대표) & 유효 응답이고 모든 필요 그룹 충족, unsupported·contradiction·금지 항목 없음. 통과 장면/대응 적격 장면. 명시 금지 목록 확정 전 별도 V12=N/\allowbreak{}A. & 대응 승인 장면 \\
+V11 Required Coverage & 충족된 필요 그룹 수/전체 필요 그룹 수. & 대응 그룹 \\
+V12 Forbidden Rate & 금지 응답 포함 장면/대응 적격 장면. v1.1 금지 목록 미확정 → N/\allowbreak{}A. & 대응 승인 장면 \\
+V13 / V14 Statement·Answer Error & 오류 최소 진술/검수 진술; 오류 진술이 하나 이상인 완전 검수 응답/완전 검수 응답. 설명 검수 완료율 병기. 사람 판정만 사용. & 검수 진술/응답 \\
+A1 Attribute Macro-\allowbreak{}F1 & 승인 field별 GT 지원 class F1 평균 후 적용 가능한 field 평균. direction\_\allowbreak{}match GT Not applicable은 분모 제외. & 승인 속성 \\
+A2 Direction NA Violation & GT Not applicable에서 Consistent/\allowbreak{}Conflicting 단정 비율. & 속성 \\
+L1/\allowbreak{}L2/\allowbreak{}L3 Label quality & 독립판정 일치율 po; κ=(po−pe)/(1−pe), pe=1이면 N/\allowbreak{}A. 핵심 관계별 P/\allowbreak{}A/\allowbreak{}U 문항 수와 Source Group 수. & 독립 검수/정답 분포 \\
+\end{longtable}
+}
+
+EVAL-\allowbreak{}03. V5와 V10을 대표로 보고하되 합산 점수 또는 임의 합격 역치는 두지 않는다. V3 현재 구현은 Box IoU 기반이며 공식 Polygon score는 별도 신규 계약·검수 후 제공한다. F1 최종 평균이 계산되어도 독립 Test가 아니면 Pilot 진단으로 표기한다.
+
+
+\subsection{통계 및 비교 규칙}
+
+EVAL-\allowbreak{}04. V1/\allowbreak{}V2/\allowbreak{}V10·적용 가능 비율 지표는 Wilson 95\% CI, V3/\allowbreak{}V4/\allowbreak{}V5/\allowbreak{}V6\textasciitilde{}V9/\allowbreak{}V11/\allowbreak{}A1 등은 Source Group 단위 bootstrap(기본 B=2000, seed 고정)을 사용한다. Track 2 전체 지표의 CI도 그룹 재표집한다. 그룹 2개 미만·그룹 정보 누락·재표집 통계 미정의 시 CI=N/\allowbreak{}A와 사유/\allowbreak{}undefined rate를 보고한다. 조건별 표본 수 30 미만(현행 SMALL\_\allowbreak{}N)은 탐색적 결과로 표시한다. Track 2 잔여 시간 구간도 탐색적이다.
+
+
+EVAL-\allowbreak{}05. Base/\allowbreak{}Tuned는 같은 Test 입력 리스트, 동일 schema/\allowbreak{}GT/채점판, 가능하면 모델 revision 및 decoding·prompt를 고정하여 비교한다. 같은 Source Group을 paired bootstrap하여 Δ=Target−Base의 95\% 구간을 산출한다. 높을수록 좋은 지표는 하한\textgreater{}0, 낮을수록 좋은 지표는 상한\textless{}0일 때 improved; 그 외 차이 확인 불가. 비교 불가능한 요청·버전은 N/\allowbreak{}A. 프롬프트 효과·adapter 효과·입력 보조 효과는 개별 실험으로 분리한다.
+
+
+\Needspace{10\baselineskip}
+\section{저장 구조 및 추론}
+
+\Needspace{7\baselineskip}
+\subsection{저장 사양}
+
+% Table 15 — 8 rows / 2 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{53.173mm}L{111.664mm}@{}}
+\toprule
+\textbf{레코드 / 경로} & \textbf{보존 필드 / 목적} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{레코드 / 경로} & \textbf{보존 필드 / 목적} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+backend/\allowbreak{}store/\allowbreak{}items.\allowbreak{}jsonl & item\_\allowbreak{}id, data\_\allowbreak{}kind, image\_\allowbreak{}file/\allowbreak{}relpath, image\_\allowbreak{}sha256, image\_\allowbreak{}size, source\_\allowbreak{}dataset, source\_\allowbreak{}group\_\allowbreak{}id, conditions, task, input\_\allowbreak{}type. \\
+references\_\allowbreak{}v11.\allowbreak{}jsonl / reference\_\allowbreak{}history\_\allowbreak{}v11 & schema\_\allowbreak{}version, item\_\allowbreak{}id, image\_\allowbreak{}sha256, reference\_\allowbreak{}version, annotation\_\allowbreak{}status, reviewers, driving\_\allowbreak{}area, objects, regions, relations, context; reviewed\_\allowbreak{}fields, objects\_\allowbreak{}reviewed, actions\_\allowbreak{}reviewed, attributes\_\allowbreak{}reviewed\_\allowbreak{}fields, evidence\_\allowbreak{}reviewed\_\allowbreak{}fields. 승인 이전 버전 및 근거 기록. \\
+annotation\_\allowbreak{}rounds.\allowbreak{}jsonl / splits/ & 독립 작성본·검수자, assignments 및 schema 버전, freeze manifest(고정 item IDs·items/\allowbreak{}refs/\allowbreak{}schema 해시·scorer commit·leak check). \\
+runs/\allowbreak{}\{run\_\allowbreak{}id\}/\allowbreak{}run.\allowbreak{}json, requests.\allowbreak{}json, predictions/ & 모델·revision·adapter, prompt 버전/해시, decoding·seed·데이터·split·실행 환경, 고정 요청 목록, 원시 응답·파싱·상태·실행 시간·오류. 기존 파일 유지. \\
+runs/\allowbreak{}\{run\_\allowbreak{}id\}/\allowbreak{}jobs.\allowbreak{}json / statement\_\allowbreak{}reviews.\allowbreak{}jsonl & 실행 상태 및 사람 설명 진술 검수. 분석 결과는 원본 응답과 분리. \\
+store/\allowbreak{}track2/ & items.\allowbreak{}jsonl, references.\allowbreak{}jsonl, reference\_\allowbreak{}history/, runs/\allowbreak{}\{run\_\allowbreak{}id\}/\allowbreak{}run.\allowbreak{}json·requests.\allowbreak{}json·predictions/\allowbreak{}\{item\_\allowbreak{}id\}.json(select, box, input\_\allowbreak{}record), 원본 미디어/프레임 별도 관리. \\
+results/ 및 cache/ & 채점 결과·버전·해시. 원시 입력/정답/예측/코드 버전에 따라 재계산. 원본 기록을 고치지 않음. \\
+\end{longtable}
+}
+
+SYS-\allowbreak{}01. 고정 Run은 모든 요청을 보존하고 새 Run ID로 재추론한다. 작업 상태는 queued→\allowbreak{}running→\allowbreak{}done/\allowbreak{}failed/\allowbreak{}timeout/\allowbreak{}cancelled로 기록하며 기존 결과에 대한 두 번째 제출을 거부한다. 대기/취소와 추론 오류는 화면에서 분리한다. 채점 재실행(rescore)은 기존 prediction으로 새 결과를 생성하며 원문을 바꾸지 않는다. Reference의 승인/변경은 새 버전과 history로 관리한다. 저장한 결과의 fingerprint에는 요청·입력·참조 정답·예측·스키마·채점기의 버전 또는 해시를 유지한다.
+
+
+\subsection{모델 및 실행 환경}
+
+MODEL-\allowbreak{}01. 예시 Base: google/\allowbreak{}gemma-\allowbreak{}4-\allowbreak{}E4B-\allowbreak{}it, revision 4ecc2ba63b\allowbreak{}cac23ba4a7\allowbreak{}67fc87025b\allowbreak{}1450f84c9c, NF4 4-\allowbreak{}bit/\allowbreak{}BF16. Track 1 기본 greedy(do\_\allowbreak{}sample=false), seed 42, max\_\allowbreak{}new\_\allowbreak{}tokens 4096, image\_\allowbreak{}max\_\allowbreak{}soft\_\allowbreak{}tokens 280. 실제 Run별 설정이 우선하며 모델·프롬프트 버전·hash를 기록한다. Track 2 v2 별도 prompt(t2-\allowbreak{}frame-\allowbreak{}index-\allowbreak{}v2) 및 greedy max\_\allowbreak{}new\_\allowbreak{}tokens 128. 동일 조건 평가의 필수 기록이다.
+
+
+MODEL-\allowbreak{}02. QLoRA는 학습 데이터·Dev·adapter 버전과 checkpoint, 하이퍼파라미터, loss mask 및 학습 환경을 기록한다. Base와 동일 평가 조건에 adapter만 적용하는 비교를 우선한다. 기존 smoke test와 독립 데이터 실제 학습을 구분한다. Test 정답은 학습 입력·prompt·후처리에 사용하지 않는다.
+
+
+SYS-\allowbreak{}02. 논리 구성: 승인 데이터 저장소 → 모델 실행/\allowbreak{}GPU worker → prediction 및 Run 저장소 → CPU 자동 채점/\allowbreak{}Report API → Viewer. AWS GPU 실행 및 Docker API 배포는 팀 환경에서 관리하고 최신 제출용 API는 로컬에서도 저장 Run을 조회할 수 있어야 한다. 운영 접속정보·키·원본 데이터·가중치는 코드에 포함하지 않는다.
+
+
+\section{API 및 화면 명세}
+
+\subsection{API — Track 1 및 공통}
+
+API-\allowbreak{}01. FastAPI 0.3.0 기준. 아래는 현재 구현된 주요 엔드포인트 및 동작 계약이다. 존재하지 않는 ID는 404, 필터/요청 불일치는 422, freeze 또는 상태 충돌은 409. 쓰기 및 worker 접근은 설정된 인증 조건을 확인한다. 운영 주소나 키는 명세에 기재하지 않는다.
+
+
+% Table 16 — 14 rows / 2 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{79.427mm}L{85.409mm}@{}}
+\toprule
+\textbf{method / endpoint} & \textbf{기능 및 주요 응답} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{method / endpoint} & \textbf{기능 및 주요 응답} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+GET /\allowbreak{}api/\allowbreak{}health, /\allowbreak{}api/\allowbreak{}versions & API/채점 버전, 스키마 hash, prompt·reference·split 버전, 환경 상태. \\
+GET /\allowbreak{}api/\allowbreak{}items, /\allowbreak{}api/\allowbreak{}items/\allowbreak{}\{item\_\allowbreak{}id\} & 카탈로그(이미지 URL, 데이터 종류, 정답 상태); schema\_\allowbreak{}version/\allowbreak{}data\_\allowbreak{}kind. \\
+GET /\allowbreak{}api/\allowbreak{}runs, /\allowbreak{}api/\allowbreak{}runs/\allowbreak{}\{run\_\allowbreak{}id\} & 실행 목록/모델·설정·상태·문항 수·검수/실패 분모·버전. \\
+POST /\allowbreak{}api/\allowbreak{}runs; GET /\allowbreak{}api/\allowbreak{}runs/\allowbreak{}\{run\_\allowbreak{}id\}/\allowbreak{}progress; POST /\allowbreak{}api/\allowbreak{}runs/\allowbreak{}\{run\_\allowbreak{}id\}/\allowbreak{}cancel & Run 생성(고정 item\_\allowbreak{}ids, prompt\_\allowbreak{}version), 실행 진행 상태, 취소. imported Run에는 queue 없음. \\
+GET /\allowbreak{}api/\allowbreak{}runs/\allowbreak{}\{run\_\allowbreak{}id\}/\allowbreak{}report?base=\{run\_\allowbreak{}id\} & 지표·context\_\allowbreak{}metrics·분모·CI·제외와 선택적 Base 비교. \\
+GET /\allowbreak{}api/\allowbreak{}runs/\allowbreak{}\{run\_\allowbreak{}id\}/\allowbreak{}items & 관계/보조·fail\_\allowbreak{}reason·annotation\_\allowbreak{}status·prediction\_\allowbreak{}status·data\_\allowbreak{}kind 필터. \\
+GET /\allowbreak{}api/\allowbreak{}runs/\allowbreak{}\{run\_\allowbreak{}id\}/\allowbreak{}items/\allowbreak{}\{item\_\allowbreak{}id\} & 문항 원본·정답·예측·원시 출력·관계/근거/대응 실패 및 메타데이터. \\
+GET /\allowbreak{}api/\allowbreak{}compare?base=\{id\}\&target=\{id\} & 같은 스키마의 문항별 비교 및 비교 가능 여부. \\
+GET /\allowbreak{}api/\allowbreak{}runs/\allowbreak{}\{run\_\allowbreak{}id\}/\allowbreak{}report/\allowbreak{}conditions?key=\{key\}; /\allowbreak{}export?format=json|csv & 조건별 결과/탐색 표기 및 파일 내보내기. \\
+GET /\allowbreak{}api/\allowbreak{}quality; /\allowbreak{}api/\allowbreak{}datasets; /\allowbreak{}api/\allowbreak{}datasets/\allowbreak{}\{version\}/\allowbreak{}leak-\allowbreak{}check; POST /\allowbreak{}api/\allowbreak{}datasets/\allowbreak{}\{version\}/\allowbreak{}freeze & 라벨 품질, split, 누수 검사, Test freeze. \\
+POST /\allowbreak{}api/\allowbreak{}runs/\allowbreak{}\{run\_\allowbreak{}id\}/\allowbreak{}rescore; /\allowbreak{}api/\allowbreak{}runs/\allowbreak{}\{run\_\allowbreak{}id\}/\allowbreak{}statement-\allowbreak{}reviews & 동일 원문 재채점·결과 hash, 사람 검수 진술 입력. \\
+GET /\allowbreak{}api/\allowbreak{}images/\allowbreak{}\{item\_\allowbreak{}id\}?size=thumb & 승인 원천 이미지(또는 썸네일). 부재 시 표시 오류 처리. \\
+GET /\allowbreak{}api/\allowbreak{}jobs/\allowbreak{}next; POST /\allowbreak{}api/\allowbreak{}jobs/\allowbreak{}\{run\_\allowbreak{}id\}/\allowbreak{}\{item\_\allowbreak{}id\}/\allowbreak{}result & worker 작업 할당 및 첫 결과 등록. 같은 요청의 결과 덮어쓰기 금지. \\
+\end{longtable}
+}
+
+\Needspace{7\baselineskip}
+\subsection{API — Track 2}
+
+% Table 17 — 7 rows / 2 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{78.763mm}L{86.074mm}@{}}
+\toprule
+\textbf{method / endpoint (GET)} & \textbf{응답 계약} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{method / endpoint (GET)} & \textbf{응답 계약} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+/\allowbreak{}api/\allowbreak{}track2/\allowbreak{}items; /\allowbreak{}items/\allowbreak{}\{item\_\allowbreak{}id\} & 판단 시점별 입력·후보·검수 상태 및 media URL; clip\_\allowbreak{}id 필터. \\
+/\allowbreak{}api/\allowbreak{}track2/\allowbreak{}runs & run\_\allowbreak{}id, official, response\_\allowbreak{}policy, n\_\allowbreak{}requests, n\_\allowbreak{}eligible, target\_\allowbreak{}acc, miou. \\
+/\allowbreak{}api/\allowbreak{}track2/\allowbreak{}runs/\allowbreak{}\{run\_\allowbreak{}id\}/\allowbreak{}report & version, summary, format\_\allowbreak{}status, labels, exclusions, overall, by\_\allowbreak{}residual\_\allowbreak{}time, event\_\allowbreak{}prediction, lead\_\allowbreak{}time. \\
+/\allowbreak{}api/\allowbreak{}track2/\allowbreak{}runs/\allowbreak{}\{run\_\allowbreak{}id\}/\allowbreak{}items & eligible/\allowbreak{}correct/\allowbreak{}excluded\_\allowbreak{}reason/\allowbreak{}clip\_\allowbreak{}id 필터, 선택·위치 결과 및 미디어. \\
+/\allowbreak{}api/\allowbreak{}track2/\allowbreak{}runs/\allowbreak{}\{run\_\allowbreak{}id\}/\allowbreak{}items/\allowbreak{}\{item\_\allowbreak{}id\} & input, reference, scoring, 원시 선택·좌표 결과, 후보 IDs·Box·시각·해상도. \\
+/\allowbreak{}api/\allowbreak{}track2/\allowbreak{}videos/\allowbreak{}\{clip\_\allowbreak{}id\}; /\allowbreak{}frames/\allowbreak{}\{item\_\allowbreak{}id\}?numbered=true|false & 브라우저 재생용 영상 및 선택한 실제 판단 프레임, 번호 유무. 미디어 부재·코덱 미지원 시 대체 프레임 및 사유. \\
+\end{longtable}
+}
+
+Track 2 별도 Run 등록: backend.\allowbreak{}tools.\allowbreak{}track2\_\allowbreak{}data의 review(dry-\allowbreak{}run 후 승인), export 후보 목록, import-\allowbreak{}run(신규 최초 응답)으로 관리한다. legacy handoff는 비공식 진단으로만 등록한다.
+
+
+\Needspace{7\baselineskip}
+\subsection{Viewer 기능·상태}
+
+% Table 18 — 7 rows / 2 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{35.892mm}L{128.945mm}@{}}
+\toprule
+\textbf{화면} & \textbf{필수 기능 및 확인 기준} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{화면} & \textbf{필수 기능 및 확인 기준} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+F1 실행 & 실제/예제 구분, Run 선택/모델·prompt·설정·상태, 새 Run 생성/취소. Review-\allowbreak{}only를 미실행으로 표시. \\
+F2 Report & V5/\allowbreak{}V10, 진단·보조 지표, 지원 상태·분모·CI·조건별, 공식 N/\allowbreak{}A. 값 없는 항목 0 치환 금지. \\
+F3 오류 목록 & 관계·실패·정답/응답 상태 필터, 선택한 Run의 문항 이동, 필터 유지. \\
+F4 모델 비교 & 같은 버전·고정 문항의 Base/\allowbreak{}Target 비교 및 차이·비교 불가 사유. 서로 다른 스키마의 점수 직접 비교 금지. \\
+F5 장면 상세 & 원본 사진, GT D 및 Region Polygon, 정답·예측 Box·근거 강조, 관계·보조 및 대응 규칙·실패·제외 이유. 실제 사진 없을 때 레이어 오표시 금지. \\
+Track 2 & 영상 목록·판단 시점 탐색, 해당 t의 원본/번호 프레임 및 후보 Box·정답/예측 좌표·선택, 점수·Draft/비공식·미산출 사유. 영상 재생 실패 시 프레임 대체. \\
+\end{longtable}
+}
+
+UI-\allowbreak{}01. 화면은 P/\allowbreak{}A/\allowbreak{}U를 Y/\allowbreak{}N/\allowbreak{}U 또는 있음/없음/판단 어려움으로 표시 가능하다. NA(해당 없음)·정답 검수 전·형식 실패·미실행·대기·취소·이미지/영상 조회 실패를 별도 상태로 표시한다. 오류 목록의 표시 상태와 지표의 전체 고정 요청 분모를 구분한다. 판단 보류나 미검수 결과를 안전으로 해석하지 않는다.
+
+
+\section{인수 기준 및 검증}
+
+각 테스트는 해당 요구사항의 만족 여부를 검증한다. 모델의 고득점이 시스템 완성 기준은 아니다. 테스트 입력은 합성/실제 및 Dev/\allowbreak{}Test 여부와 버전을 명시하며, 원천 자료 권한이 없는 사람에게 복제하지 않는다.
+
+
+% Table 19 — 11 rows / 3 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{43.352mm}L{57.694mm}L{60.628mm}@{}}
+\toprule
+\textbf{Test ID / 요구 ID} & \textbf{검증 방법} & \textbf{기대 결과} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Test ID / 요구 ID} & \textbf{검증 방법} & \textbf{기대 결과} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+AC-\allowbreak{}01 / DATA-\allowbreak{}01\textasciitilde{}05 & 동일 Source Group을 둘 이상의 split에 배정; 부분 Reviewed Test freeze 요청. & 누수/부분 GT 차단. 정상 검수 목록은 해시·버전 freeze. \\
+AC-\allowbreak{}02 / T1-\allowbreak{}02\textasciitilde{}07 & D 밖 접지·빈 연결부·가림·국소 병목 및 U 사례. & 항목별 독립 판정, R3 roll-\allowbreak{}up, R2= A → 이용자 NA. \\
+AC-\allowbreak{}03 / T1-\allowbreak{}09\textasciitilde{}10 & 필수 필드 제거, 코드 펜스, 중복 ID, 잘못된 근거·상태, 좌표 순서 오류. & invalid 및 상세 이유. 승인된 비교에서는 오답. \\
+AC-\allowbreak{}04 / T1-\allowbreak{}11 & 모두 A, 점유 종류 두 그룹, 복수 U, 모순 based\_\allowbreak{}on, 부분 검수. & 정상 no\_\allowbreak{}condition 통과, 필수 그룹 및 근거 검증, 부분 승인 대응 N/\allowbreak{}A. \\
+AC-\allowbreak{}05 / EVAL-\allowbreak{}01\textasciitilde{}05 & 정답 없는 항목, 고정 요청 실패, V5 지원 칸 누락, 다른 요청/버전의 비교. & 누락·미검수 분리, 실패 유지, 공식 N/\allowbreak{}A 및 비교 차단. \\
+AC-\allowbreak{}06 / T2-\allowbreak{}01\textasciitilde{}04 & 실제/합성 15FPS exact-\allowbreak{}index, 시간·크기·후보 불일치, 미래 프레임·요청 누락. & 정확한 마지막 k, 불일치 import 거부, 실패 보존. \\
+AC-\allowbreak{}07 / T2-\allowbreak{}05\textasciitilde{}06 & Draft/\allowbreak{}Reviewed, 시간 경계, 다중 대상/가시성, legacy collected 응답. & 적격 분모·시간 bin·제외 사유 일치; 비공식 Run N/\allowbreak{}A. \\
+AC-\allowbreak{}08 / SYS-\allowbreak{}01\textasciitilde{}02 & 원시 Run 재채점 및 동일 환경 결과, 기존 버전 보존. & 같은 입력·GT·채점 조건 결과 hash 일치; 이력 보존. \\
+AC-\allowbreak{}09 / FUNC-\allowbreak{}03\textasciitilde{}04, UI-\allowbreak{}01 & 실제 저장 Rev6 Run의 F1/\allowbreak{}F2/\allowbreak{}F3→F5 및 T2 28시점 조회; 해당 장면 미디어 실제 확인. & 정답·예측·Polygon·N/\allowbreak{}A 일치, 정상 탐색. 영상 미접근 시 실제 재생은 별도 검증. \\
+AC-\allowbreak{}10 / MODEL-\allowbreak{}02 & 독립 Test freeze, 같은 Base/\allowbreak{}Tuned 조건과 최초 응답/실패 목록, 비교 결과. & 조건 및 데이터 동일, 통계·오류·제외 이유 재현. 신규 학습/검수 이후 수행. \\
+\end{longtable}
+}
+
+실행: 저장소 루트에서 개발 의존성 및 QA av·shapely 설치 후 다음 테스트 명령을 실행한다. 모델 가중치 및 원천 영상은 접근 권한이 있는 실험 환경에서만 사용한다.
+
+
+\begin{SpecCode}
+python -m pytest -q backend/tests ai_model/track2/test_run_track2_v2.py ai_model/inference/tests/test_package.py
+\end{SpecCode}
+
+서비스: FastAPI를 로컬 주소에서 구동하고 frontend/\allowbreak{}f3-\allowbreak{}f5/\allowbreak{}app.\allowbreak{}html에서 API 연결. 실제 데이터 경로·GPU 결과 등록 및 독립 평가의 세부 절차는 재현 가이드와 최종 실험 계획을 따른다.
+
+
+\section{구현 현황 및 제출 게이트 (2026-\allowbreak{}12-\allowbreak{}03)}
+
+다음 수치는 구현 확인 및 개발 진단용이며, §1\textasciitilde{}9 요구사항과 구분한다. 현재 버전 기준 실제 완료와 미완료 항목을 명확히 기록한다.
+
+
+% Table 20 — 7 rows / 3 columns
+\Needspace{4\baselineskip}
+{\fontsize{10.5pt}{14.1pt}\selectfont
+\begin{longtable}{@{}L{32.270mm}L{75.622mm}L{53.783mm}@{}}
+\toprule
+\textbf{항목} & \textbf{확인된 상태} & \textbf{남은 인수 조건} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{항목} & \textbf{확인된 상태} & \textbf{남은 인수 조건} \\
+\midrule
+\endhead
+\midrule
+\endfoot
+\bottomrule
+\endlastfoot
+Track 1 GT & 12장 후보/\allowbreak{}11 Source Group. 공통 6장·7필드 42개 합의. 추가 3장 Draft, Dev 7장, Train 0/\allowbreak{}Test 0. & 완전한 정답 및 신규 독립 그룹 split/\allowbreak{}freeze. \\
+Track 1 모델 & v1.1 A/\allowbreak{}B 첫 응답 0/\allowbreak{}6씩. Rev6 6/\allowbreak{}6 형식 통과 및 23/\allowbreak{}42(54.8\%) 개발 판정 일치. & 독립 Test의 V5/\allowbreak{}V10 등 승인 범위 공식 평가, Base/\allowbreak{}Tuned. \\
+Polygon & 원천 111개 좌표 범위 통과, 위상 95/\allowbreak{}111, 16개 오류 검토 대상. 사람 검수 0. & 윤곽 승인, 새 Polygon 출력·채점 계약 및 검증. \\
+Track 2 & 4개 영상·28시점, 원문 56개 해시 일치. Draft 진단 대상 16/\allowbreak{}28, 직접 위치 mIoU 0. 선택 ID→후보 Box .663, 최대 면적 기준선 .855. 공식 N/\allowbreak{}A. & 최초 충돌·대상 검수, 실제 영상 v2 입력 및 최초 응답 재추론, 독립 평가. \\
+구현·통합 & 12/\allowbreak{}02 자동화 67개와 브라우저 4개 시나리오 통과. exact-\allowbreak{}frame 합성 28/\allowbreak{}28 회귀. 원격 통합 브랜치 대조 완료. & 실제 운영 영상 재생·GPU 및 신규 GT/\allowbreak{}Run 통합, 최종 배포 검증. \\
+Tuned / Track 3 & 초기 QLoRA 실행·로딩 smoke 경로 확인. 신규 학습 및 공식 비교 미완료. Track 3 후속. & 신규 데이터·학습·동일 조건 비교 및 센서 확인(후속). \\
+\end{longtable}
+}
+
+필수 제출 산출물: 본 기술 명세, 검수 GT와 데이터 버전·split manifest, 모델·prompt·Run 원문 및 채점 결과, 화면/\allowbreak{}API 코드 및 실행 가이드, 테스트 기록 및 최종 보고서. 미충족 공식 지표와 검수·학습 상태는 미완료로 명시한다. 포스터와 발표자료에는 승인된 수치 및 적용 범위만 사용한다.
+
+
+\section{형상관리 및 참조}
+
+아래 자료는 문서의 구현 계약 및 검증 증거이다. 현재 코드 판정과 이전 문서가 상충하면 v1.1 계약 및 승인된 최신 버전이 우선한다. 기존 v1.0 자료는 역사적 비교를 위해 보존한다.
+
+
+{\fontsize{10.3pt}{12pt}\selectfont\setlength{\parskip}{0.2pt}\setlength{\parindent}{0pt}
+\href{https://github.com/Spatzlyn/262RCOSE45700/tree/release/final-20261202}{S1. 통합 제출 브랜치 및 README}
+
+
+\href{https://github.com/Spatzlyn/262RCOSE45700/blob/release/final-20261202/docs/benchmark/Kakao_Road_VLM_Benchmark_Spec_Final.pdf}{S2. 기존 v1.0 벤치마크 및 개발 명세서(PDF)}
+
+
+\href{https://github.com/Spatzlyn/262RCOSE45700/blob/release/final-20261202/pm/SPEC_v11.md}{S3. v1.1 판정 개정안 / 기본 정의}
+
+
+\href{https://github.com/Spatzlyn/262RCOSE45700/blob/release/final-20261202/docs/final/2026-12-02/EVALUATION_CONTRACT.md}{S4. 현행 12/\allowbreak{}02 평가 계약}
+
+
+\href{https://github.com/Spatzlyn/262RCOSE45700/tree/release/final-20261202/data_handoff/pilot6}{S5. 합의 GT 및 작성 가이드}
+
+
+\href{https://github.com/Spatzlyn/262RCOSE45700/blob/release/final-20261202/backend/scorer/v11/prediction.schema.json}{S6. Track 1 JSON Schema}
+
+
+\href{https://github.com/Spatzlyn/262RCOSE45700/blob/release/final-20261202/backend/scorer/v11/contract.py}{S7. Track 1 의존·정합성 contract}
+
+
+\href{https://github.com/Spatzlyn/262RCOSE45700/blob/release/final-20261202/backend/scorer/v11/policy.py}{S8. Track 1 조건부 대응 정책}
+
+
+\href{https://github.com/Spatzlyn/262RCOSE45700/tree/release/final-20261202/backend/scorer}{S9. 공통 평가·통계·데이터 품질 코드}
+
+
+\href{https://github.com/Spatzlyn/262RCOSE45700/blob/release/final-20261202/backend/scorer/track2.py}{S10. Track 2 채점기 및 입력 검증 runner}
+
+
+\href{https://github.com/Spatzlyn/262RCOSE45700/blob/release/final-20261202/ai_model/track2/run_track2_v2.py}{S11. Track 2 v2 runner}
+
+
+\href{https://github.com/Spatzlyn/262RCOSE45700/tree/release/final-20261202/backend/app}{S12. API·저장 구조}
+
+
+\href{https://github.com/Spatzlyn/262RCOSE45700/blob/release/final-20261202/backend/tools/track2_data.py}{S13. Track 2 데이터 검수 및 등록}
+
+
+\href{https://github.com/Spatzlyn/262RCOSE45700/tree/release/final-20261202/frontend/f3-f5}{S14. Viewer}
+
+
+\href{https://github.com/Spatzlyn/262RCOSE45700/blob/release/final-20261202/docs/final/2026-12-02/PROJECT_STATUS.md}{S15. 최신 현황 및 검증 결과}
+
+
+\href{https://github.com/Spatzlyn/262RCOSE45700/blob/release/final-20261202/docs/final/2026-12-02/REPRODUCE.md}{S16. 재현 및 실행 가이드}
+
+
+\href{https://github.com/Spatzlyn/262RCOSE45700/blob/release/final-20261202/docs/final/2026-12-02/final_experiment_protocol.md}{S17. 최종 실험 계획}
+
+
+\href{https://github.com/Spatzlyn/262RCOSE45700/blob/release/final-20261202/docs/final/2026-12-02/PROGRESS.md}{S18. 변경 이력과 피드백 반영}
+
+\par}
+
+
+\end{document}
+
